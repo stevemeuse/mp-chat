@@ -47,12 +47,13 @@ what is specific to this repo.
   above a "divider" Notice when a tab opens, never on reconnect. Separate from the
   user's log on purpose. Tests turn replay off in `window()` so history can't leak
   between tests.
-- `chatlog.py`: daily log per room; `notify.py`: freedesktop notifications over D-Bus;
-  `credentials.py`: keyring (same as MP Rotor Control's, not yet in mp-common)
+- `chatlog.py`: daily log per room; `notify.py`: freedesktop notifications over D-Bus
+- Passwords: `app.PASSWORDS = Credentials("mp-chat")` (vendored `credentials.py`), entry
+  `mp-chat/on4kst` per callsign
 
 ## Specific to this app
 
-- `theme.py`, `style.py`, `settings_base.py`, `helpmenu.py`, `ruff.toml`,
+- `theme.py`, `style.py`, `settings_base.py`, `helpmenu.py`, `credentials.py`, `ruff.toml`,
   `docs/MP-STYLE.md` and `tests/test_vendored.py` are vendored from `../mp-common`:
   never edit them here. Change mp-common, then `make sync-common`.
 - Named "MP Chat" (`mp-chat`, package `chat`), an agreed exception to the two-noun rule.

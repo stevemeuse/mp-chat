@@ -69,7 +69,7 @@ def main() -> int:
     theme = ThemeManager(app)
     theme.set_mode("dark")
     server = FakeKst(users=USERS)
-    credentials.set_password(app_mod.KEYRING_SERVICE, "N1JFU", "secret")
+    app_mod.PASSWORDS.set_password(app_mod.KEYRING_SERVICE, "N1JFU", "secret")
     app_mod.STAGGER_MS = 100
     earlier = History(2)
     # display times before the demo's live chat (1402Z on); stored times are real, recent ones
