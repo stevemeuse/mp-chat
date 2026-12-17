@@ -1,3 +1,13 @@
+mp-chat (0.0.2) unstable; urgency=medium
+
+  * Windows: a trial build, mp-chat-0.0.2-windows.zip on the release page.
+    Unzip it and run mp-chat.exe. Desktop notifications don't work on
+    Windows yet.
+  * The keyring helper now comes from the shared MP code; saved passwords
+    keep working.
+
+ -- Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com>  Thu, 17 Dec 2026 12:38:42 -0500
+
 mp-chat (0.0.1) unstable; urgency=medium
 
   * First release: an IRC-style client for the ON4KST amateur-radio chat, newest messages at the bottom.
