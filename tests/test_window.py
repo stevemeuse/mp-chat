@@ -1,6 +1,7 @@
 """The main window: layouts, what the chat shows, and the whole thing against FakeKst."""
 
 import unittest
+from pathlib import Path
 
 from tests import APP
 from tests.fake_kst import FakeKst, wait_for
@@ -13,7 +14,7 @@ from PyQt6.QtWidgets import QTabBar
 from chat import app as app_mod
 from chat import colors, credentials
 from chat.app import MainWindow
-from chat.kst import ChatMessage, User
+from chat.kst import ChatMessage, User, parse_chat_line
 from chat.settings import Settings
 from chat.widgets import ChatView, Notice, TabCloseButton
 
@@ -228,6 +229,13 @@ class ChatViewTests(unittest.TestCase):
         self.assertFalse(self.v.is_private(other))
         self.assertTrue(self.v.is_for_me(to_me) and self.v.is_for_me(mention) and self.v.is_for_me(word))
         self.assertFalse(self.v.is_for_me(from_me) or self.v.is_for_me(other))
+
+    def test_real_replies_are_for_me(self):
+        """Live lines (tests/data/chat_real.txt): replies to N1JFU are for us; our own
+        echo and other stations' addressed messages are not."""
+        lines = (Path(__file__).parent / "data" / "chat_real.txt").read_text(encoding="utf-8")
+        for_me = [m.call for m in map(parse_chat_line, lines.splitlines()) if self.v.is_for_me(m)]
+        self.assertEqual(for_me, ["K0GU", "VE7DAY"])
 
     def test_highlighted_lines_get_a_background(self):
         self.v.add(ChatMessage("1409", "DL1ABC", "", "hi", "N1JFU"))

@@ -16,3 +16,8 @@
 1647Z F1MCF THIERRY> (F4DZX)  je tourne
 1648Z F1MCF THIERRY> (F4DZX)  je tx
 1649Z F1MCF THIERRY> (F4DZX)  je rx mais bruit a s7
+1722Z N1JFU Steve> I`m testing a new KST chat client, could someone send me a /cq if you have a chance?
+1723Z K0GU JayK&#10016; IMO> (N1JFU) You can send yourself a /cq message
+1723Z VE7DAY John> (N1JFU) color Steve?
+1726Z DM4MP Mathias> (9A2DI) not my wife sorry...my lost dog
+1726Z N1JFU Steve> It`s just Python/QT6

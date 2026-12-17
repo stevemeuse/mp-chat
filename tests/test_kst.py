@@ -97,6 +97,11 @@ class ParseTests(unittest.TestCase):
         m = by_text["Weird conditions All strong Es signals are multi trace."]
         self.assertEqual((m.call, m.name, m.to), ("VE1PZ", "Doug", ""))
         self.assertEqual(by_text["Ahoj Vlado! I sent mail... 73&CUL"].to, "OM4CW")
+        m = by_text["You can send yourself a /cq message"]    # a reply addressed to us
+        self.assertEqual((m.call, m.name, m.to), ("K0GU", "JayK\u2720 IMO", "N1JFU"))
+        self.assertEqual(by_text["color Steve?"].to, "N1JFU")
+        # the server turns our apostrophes into backticks, and we show what it sent
+        self.assertIn("It`s just Python/QT6", by_text)
 
     def test_html_codes_in_messages(self):
         m = parse_chat_line("1636Z K9MU Justin &#9749;> 6m open K &amp; W9 &#9889;")
