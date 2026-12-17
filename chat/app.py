@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import (QApplication, QInputDialog, QLabel, QLineEdit, QMai
                              QToolButton, QVBoxLayout, QWidget)
 
 from . import __author__, __url__, __version__, colors, credentials
+from .credentials import Credentials
 from .chatlog import ChatLog
 from .helpmenu import show_about, show_user_guide
 from .kst import ROOM_NAMES, ROOMS, ChatMessage
@@ -28,7 +29,8 @@ from .widgets import TabCloseButton
 
 APP_NAME = "MP Chat"
 ROOT = Path(__file__).resolve().parent.parent
-KEYRING_SERVICE = "on4kst"
+KEYRING_SERVICE = "on4kst"              # keyring entry "mp-chat/on4kst", one per callsign
+PASSWORDS = Credentials("mp-chat")
 KST_WEB = "http://www.on4kst.com/chat/start.php"
 OK_COLOR = GOOD_COLOR.name()
 ERR_COLOR = BAD_COLOR.name()
@@ -527,7 +529,7 @@ class MainWindow(QMainWindow):
     # ---- connection --------------------------------------------------------------------
 
     def stored_password(self) -> str:
-        return credentials.get_password(KEYRING_SERVICE, self.settings.callsign) or ""
+        return PASSWORDS.get_password(KEYRING_SERVICE, self.settings.callsign) or ""
 
     def start(self) -> None:
         """Log in to every open room; without a login, ask for one (after the window is shown)."""
@@ -553,7 +555,7 @@ class MainWindow(QMainWindow):
                                       f"Password for {self.settings.callsign}:",
                                       QLineEdit.EchoMode.Password)
         if ok and pw:
-            credentials.set_password(KEYRING_SERVICE, self.settings.callsign, pw)
+            PASSWORDS.set_password(KEYRING_SERVICE, self.settings.callsign, pw)
             return pw
         return ""
 
@@ -615,7 +617,7 @@ class MainWindow(QMainWindow):
     def _on_login_failed(self, why: str) -> None:
         """A refused login means the password is wrong for every room: stop them all and
         ask once."""
-        credentials.forget_session(KEYRING_SERVICE, self.settings.callsign)
+        PASSWORDS.forget_session(KEYRING_SERVICE, self.settings.callsign)
         self._password = ""
         for tab in self.room_tabs():
             tab.stop()
@@ -669,7 +671,7 @@ class MainWindow(QMainWindow):
         new = dlg.result_settings()
         login_changed = (new.callsign, new.host, new.port) != (old.callsign, old.host, old.port)
         if dlg.password_changed() or (new.callsign != old.callsign and dlg.result_password()):
-            if not credentials.set_password(KEYRING_SERVICE, new.callsign, dlg.result_password()):
+            if not PASSWORDS.set_password(KEYRING_SERVICE, new.callsign, dlg.result_password()):
                 self.message(credentials.keyring_description())
             login_changed = True
         if login_changed:

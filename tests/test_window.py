@@ -280,7 +280,7 @@ class EndToEndTests(unittest.TestCase):
     def test_two_rooms_connect_chat_and_log(self):
         server = FakeKst()
         self.addCleanup(server.close)
-        credentials.set_password(app_mod.KEYRING_SERVICE, "N1JFU", "secret")
+        app_mod.PASSWORDS.set_password(app_mod.KEYRING_SERVICE, "N1JFU", "secret")
         app_mod.STAGGER_MS = 50
         w = window(callsign="N1JFU", host="127.0.0.1", port=server.port, rooms="2,3", current_room=2)
         self.addCleanup(w.close)
@@ -300,6 +300,10 @@ class EndToEndTests(unittest.TestCase):
 
 
 class KeyringIsolationTests(unittest.TestCase):
+    def test_keyring_entry_keeps_its_name(self):
+        """The saved ON4KST password stays where 0.0.1 put it."""
+        self.assertEqual(app_mod.PASSWORDS.keyring_service(app_mod.KEYRING_SERVICE), "mp-chat/on4kst")
+
     def test_tests_never_touch_the_real_keyring(self):
         self.assertIsNone(credentials.keyring)
         self.assertFalse(credentials.keyring_available())
