@@ -1,5 +1,6 @@
-# Builds and checks the .deb and .rpm on every push to main and every pull request.
-# Pushing a tag such as v0.1.0 also publishes a GitHub Release with both packages attached.
+# Builds and checks the .deb, the .rpm and the Windows zip (PyInstaller, a trial) on every
+# push to main and every pull request; the tests also run on Windows. Pushing a tag such as
+# v0.1.0 also publishes a GitHub Release with all three attached.
 name: Build packages
 
 on:
@@ -98,10 +99,62 @@ jobs:
           name: rpm
           path: out/*.rpm
 
+  windows-tests:
+    name: Tests on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install PyQt6
+      - name: Unit tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -t . -v
+
+  windows:
+    name: Windows bundle (PyInstaller)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install PyQt6 keyring pyinstaller
+      - id: version
+        shell: bash
+        run: echo "version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' chat/__init__.py)" >> "$GITHUB_OUTPUT"
+      - name: Icon
+        run: python packaging/windows/make_ico.py mp-chat.ico
+      - name: Bundle
+        run: >
+          pyinstaller --noconfirm --windowed --name mp-chat --icon mp-chat.ico
+          --collect-submodules chat --collect-submodules keyring
+          --add-data "docs/USER_GUIDE.md:docs" --add-data "data/mp-chat.svg:data"
+          packaging/windows/mp-chat.py
+      - name: Start it (offscreen) and check it's still running after 10 s
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $p = Start-Process -FilePath dist\mp-chat\mp-chat.exe -PassThru
+          Start-Sleep -Seconds 10
+          if ($p.HasExited) { Write-Error "mp-chat.exe exited with code $($p.ExitCode)"; exit 1 }
+          Stop-Process -Id $p.Id
+          Get-ChildItem dist\mp-chat\_internal\docs, dist\mp-chat\_internal\data
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path dist\mp-chat -DestinationPath mp-chat-${{ steps.version.outputs.version }}-windows.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: mp-chat-${{ steps.version.outputs.version }}-windows.zip
+
   release:
     name: Publish GitHub Release
     if: github.ref_type == 'tag'
-    needs: [versions, deb, rpm]
+    needs: [versions, deb, rpm, windows-tests, windows]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -123,6 +176,9 @@ jobs:
             `sudo apt install ./mp-chat_*_all.deb`
           * **Fedora and other RPM distributions:** download the `.rpm`, then
             `sudo dnf install ./mp-chat-*.noarch.rpm`
+          * **Windows (trial):** download the `-windows.zip`, unzip it anywhere and run
+            `mp-chat.exe`. It isn't signed: at the SmartScreen warning choose
+            *More info*, then *Run anyway*. No desktop notifications on Windows yet.
           EOF
           cat notes.md
       - name: Create the release

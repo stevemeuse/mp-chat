@@ -21,6 +21,14 @@
   <launchable type="desktop-id">mp-chat.desktop</launchable>
   <categories><category>HamRadio</category></categories>
   <releases>
+    <release version="0.0.2" date="2026-12-17">
+      <description>
+        <ul>
+          <li>Windows: a trial build, mp-chat-0.0.2-windows.zip on the release page. Unzip it and run mp-chat.exe. Desktop notifications don't work on Windows yet.</li>
+          <li>The keyring helper now comes from the shared MP code; saved passwords keep working.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.0.1" date="2026-12-17">
       <description>
         <ul>

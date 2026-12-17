@@ -41,6 +41,11 @@ Packages for Debian / Ubuntu / Mint (`.deb`) and Fedora (`.rpm`) are on the
     sudo apt install ./mp-chat_*_all.deb
     sudo dnf install ./mp-chat-*.noarch.rpm
 
+**Windows (trial):** the same page has `mp-chat-<version>-windows.zip`. Unzip it anywhere
+and run `mp-chat.exe`. It isn't signed, so at the SmartScreen warning choose *More info*,
+then *Run anyway*. Desktop notifications don't work on Windows yet; the taskbar button
+still flashes.
+
 ### From source
 
     sudo apt install python3-pyqt6 python3-keyring      # Fedora: python3-pyqt6 python3-keyring
