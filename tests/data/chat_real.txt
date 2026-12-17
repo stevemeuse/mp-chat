@@ -1,0 +1,18 @@
+1636Z N1JFU Steve> test
+1641Z VE1PZ Doug> Weird conditions All strong Es signals are multi trace.
+1642Z F5JMI Pat 144/432/1296> (F8DLS) je t'ai perdu en fin de message QSB, amitiés
+1643Z F5JMI Pat 144/432/1296> (F4DZX) rien sur 432277 on finira par y arriver, 73
+1643Z F4DZX thierry 2-70-23> (F5JMI) slt patrick ,549 EN VHF , et rien en uhf
+1643Z F5JMI Pat 144/432/1296> (F1MCF) bsr Thierry
+1644Z F1MCF THIERRY> (F5JMI)  salut patrick qrg ?
+1644Z F8DLS marc 23-13-6-3> (F5JMI) OK TNX QSO 73S
+1645Z F4DZX thierry 2-70-23> (F1MCF) slt thierry
+1645Z F5JMI Pat 144/432/1296> (F1MCF) 144234
+1645Z HA2NP Robert> (OM4CW)  Ahoj Vlado! I sent mail... 73&CUL
+1645Z F1MCF THIERRY> (F5JMI)  ok
+1645Z F1MCF THIERRY> (F4DZX)  144.234
+1645Z F4DZX thierry 2-70-23> (F1MCF) ok
+1647Z F1MCF THIERRY> (F4DZX)  je suis avec jmi
+1647Z F1MCF THIERRY> (F4DZX)  je tourne
+1648Z F1MCF THIERRY> (F4DZX)  je tx
+1649Z F1MCF THIERRY> (F4DZX)  je rx mais bruit a s7

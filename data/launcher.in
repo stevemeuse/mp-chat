@@ -1,0 +1,7 @@
+#!@PYTHON@ -I
+# MP Chat launcher (installed by 'make install').
+import runpy
+import sys
+
+sys.path.insert(0, "@APPDIR@")
+runpy.run_module("chat", run_name="__main__", alter_sys=True)

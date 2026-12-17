@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=MP Chat
+GenericName=Ham Radio Chat
+Comment=IRC-style client for the ON4KST amateur-radio chat
+Exec=mp-chat
+Icon=mp-chat
+Terminal=false
+Categories=Network;Chat;HamRadio;
+Keywords=ham;amateur;radio;on4kst;kst;chat;vhf;uhf;microwave;eme;
+StartupWMClass=mp-chat

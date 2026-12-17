@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>mp-chat</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>MP Chat</name>
+  <developer id="io.github.stevemeuse">
+    <name>Steve Meuse, N1JFU</name>
+  </developer>
+  <summary>IRC-style client for the ON4KST amateur-radio chat</summary>
+  <description>
+    <p>MP Chat logs in to the ON4KST chat (VHF, UHF, microwave, EME, low band and more) and
+    shows a room the way an IRC client does: newest messages at the bottom, each station in
+    its own colour, and the room's stations in a list beside the chat.</p>
+    <p>Messages to you and lines mentioning your callsign are highlighted, with an optional
+    desktop notification, and the chat can be written to a daily log file.</p>
+  </description>
+  <url type="homepage">https://github.com/stevemeuse/mp-chat</url>
+  <url type="bugtracker">https://github.com/stevemeuse/mp-chat/issues</url>
+  <url type="vcs-browser">https://github.com/stevemeuse/mp-chat</url>
+  <launchable type="desktop-id">mp-chat.desktop</launchable>
+  <categories><category>HamRadio</category></categories>
+  <releases>
+    <release version="0.0.1" date="2026-12-17">
+      <description>
+        <ul>
+          <li>First release: an IRC-style client for the ON4KST amateur-radio chat, newest messages at the bottom.</li>
+          <li>Be in any number of rooms at once, one tab per room: Room &gt; Join a room (Ctrl+T), or + Join a room beside the tabs. A tab with new messages turns a muted cyan, with a dot when one is for you.</li>
+          <li>Each callsign has its own colour, kept readable on every chat background (View &gt; Background).</li>
+          <li>Station list with call, locator and name, and a filter. Click a callsign to start a /cq message; Tab completes callsigns.</li>
+          <li>Messages to you and lines mentioning your callsign are highlighted, with an optional desktop notification.</li>
+          <li>Each room's tab opens with its messages from the last 12 hours, faded above a divider (the server sends no history).</li>
+          <li>Optional daily log of each room (Main &gt; Log the chat, Ctrl+R). The password is kept in the system keyring.</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>

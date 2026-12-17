@@ -1,0 +1,52 @@
+.TH MP-CHAT 1 "December 2026" "mp-chat 0.0.1" "User Commands"
+.SH NAME
+mp-chat \- IRC-style client for the ON4KST amateur-radio chat
+.SH SYNOPSIS
+.B mp-chat
+[\fB\-\-host\fR \fIHOST\fR]
+[\fB\-\-port\fR \fIPORT\fR]
+[\fB\-\-log\-protocol\fR \fIFILE\fR]
+[\fB\-\-version\fR]
+[\fB\-h\fR|\fB\-\-help\fR]
+.SH DESCRIPTION
+.B mp-chat
+logs in to the ON4KST chat and shows one room with the newest messages at the bottom,
+each station's callsign in its own colour, and the room's stations in a list beside it.
+Type a line and press Enter to send it to the room; \fB/cq\fR \fICALL text\fR addresses
+one station. Click a callsign to start such a message.
+.PP
+Room chooses the chat room. View \(-> Full and Compact choose the layout; View \(->
+Background chooses the chat's background, and the callsign colours adjust to stay
+readable on it. Main \(-> Log the chat writes a daily log file.
+.PP
+The ON4KST callsign, password and room are set under Main \(-> Setup. The password is
+kept in the system keyring when python3-keyring and a keyring service are available.
+.SH OPTIONS
+.TP
+.BI \-\-host " HOST"
+Connect to the chat server on \fIHOST\fR for this run (default: the saved setting,
+www.on4kst.org).
+.TP
+.BI \-\-port " PORT"
+Connect to the chat server on \fIPORT\fR for this run (default: the saved setting, 23000).
+.TP
+.BI \-\-log\-protocol " FILE"
+Append every line sent to and received from the server to \fIFILE\fR, with the password
+masked. Useful when reporting a problem.
+.TP
+.B \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Print a summary of the options and exit.
+.SH FILES
+.TP
+.I ~/.config/mp-chat/mp-chat.conf
+Settings.
+.TP
+.I ~/.local/share/mp-chat/logs/
+Chat logs, one file a day per room (another folder can be chosen in Setup).
+.SH SEE ALSO
+https://github.com/stevemeuse/mp-chat
+.SH AUTHOR
+Steve Meuse, N1JFU.

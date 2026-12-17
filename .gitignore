@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+dist/
+debian/mp-chat/
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/*.substvars
+debian/*.debhelper.log
+debian/*.debhelper

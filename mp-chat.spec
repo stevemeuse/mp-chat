@@ -1,0 +1,59 @@
+Name:           mp-chat
+Version:        0.0.1
+Release:        1%{?dist}
+Summary:        IRC-style client for the ON4KST amateur-radio chat
+License:        GPL-3.0-or-later
+URL:            https://github.com/stevemeuse/mp-chat
+Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
+BuildArch:      noarch
+Packager:       Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com>
+
+BuildRequires:  make
+BuildRequires:  python3
+Requires:       python3
+%if 0%{?suse_version}
+Requires:       python3-PyQt6
+%else
+Requires:       python3-pyqt6
+%endif
+Recommends:     python3-keyring
+
+%description
+MP Chat logs in to the ON4KST chat (VHF, UHF, microwave, EME, low band and
+more) and shows a room the way an IRC client does: newest messages at the
+bottom, each station in its own colour, and the room's stations in a list
+beside the chat. Messages to you and lines mentioning your callsign are
+highlighted, with an optional desktop notification, and the chat can be
+written to a daily log file. An ON4KST account is needed.
+
+%prep
+%autosetup
+
+%build
+# Nothing to build: pure Python.
+
+%install
+make install DESTDIR=%{buildroot} PREFIX=%{_prefix} PYTHON=%{__python3}
+%if %{defined py_byte_compile}
+%py_byte_compile %{__python3} %{buildroot}%{_datadir}/%{name}
+%endif
+
+%files
+%license LICENSE
+%doc README.md
+%{_bindir}/%{name}
+%{_datadir}/%{name}/
+%{_datadir}/applications/%{name}.desktop
+%{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
+%{_datadir}/metainfo/%{name}.metainfo.xml
+%{_mandir}/man1/%{name}.1*
+
+%changelog
+* Thu Dec 17 2026 Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com> - 0.0.1-1
+- First release: an IRC-style client for the ON4KST amateur-radio chat, newest messages at the bottom.
+- Be in any number of rooms at once, one tab per room: Room > Join a room (Ctrl+T), or + Join a room beside the tabs. A tab with new messages turns a muted cyan, with a dot when one is for you.
+- Each callsign has its own colour, kept readable on every chat background (View > Background).
+- Station list with call, locator and name, and a filter. Click a callsign to start a /cq message; Tab completes callsigns.
+- Messages to you and lines mentioning your callsign are highlighted, with an optional desktop notification.
+- Each room's tab opens with its messages from the last 12 hours, faded above a divider (the server sends no history).
+- Optional daily log of each room (Main > Log the chat, Ctrl+R). The password is kept in the system keyring.
