@@ -1,0 +1,65 @@
+# Trial Windows build: runs the tests on Windows, then bundles MP Chat with PyInstaller and
+# uploads a zip (a workflow artifact, not attached to releases). Linux packages: build.yml.
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install PyQt6
+      - name: Unit tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -t . -v
+
+  bundle:
+    name: Windows bundle (PyInstaller)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install PyQt6 keyring pyinstaller
+      - id: version
+        shell: bash
+        run: echo "version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' chat/__init__.py)" >> "$GITHUB_OUTPUT"
+      - name: Icon
+        run: python packaging/windows/make_ico.py mp-chat.ico
+      - name: Bundle
+        run: >
+          pyinstaller --noconfirm --windowed --name mp-chat --icon mp-chat.ico
+          --collect-submodules chat --collect-submodules keyring
+          --add-data "docs/USER_GUIDE.md:docs" --add-data "data/mp-chat.svg:data"
+          packaging/windows/mp-chat.py
+      - name: Start it (offscreen) and check it's still running after 10 s
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $p = Start-Process -FilePath dist\mp-chat\mp-chat.exe -PassThru
+          Start-Sleep -Seconds 10
+          if ($p.HasExited) { Write-Error "mp-chat.exe exited with code $($p.ExitCode)"; exit 1 }
+          Stop-Process -Id $p.Id
+          Get-ChildItem dist\mp-chat\_internal\docs, dist\mp-chat\_internal\data
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path dist\mp-chat -DestinationPath mp-chat-${{ steps.version.outputs.version }}-windows.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mp-chat-${{ steps.version.outputs.version }}-windows
+          path: mp-chat-${{ steps.version.outputs.version }}-windows.zip
