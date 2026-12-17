@@ -21,6 +21,13 @@
   <launchable type="desktop-id">mp-chat.desktop</launchable>
   <categories><category>HamRadio</category></categories>
   <releases>
+    <release version="0.0.3" date="2026-12-17">
+      <description>
+        <ul>
+          <li>Windows: the zip now works. The 0.0.2 zip was missing MP Chat itself and Qt, so it couldn't start.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.0.2" date="2026-12-17">
       <description>
         <ul>

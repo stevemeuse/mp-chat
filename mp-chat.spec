@@ -1,5 +1,5 @@
 Name:           mp-chat
-Version:        0.0.2
+Version:        0.0.3
 Release:        1%{?dist}
 Summary:        IRC-style client for the ON4KST amateur-radio chat
 License:        GPL-3.0-or-later
@@ -49,6 +49,9 @@ make install DESTDIR=%{buildroot} PREFIX=%{_prefix} PYTHON=%{__python3}
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Thu Dec 17 2026 Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com> - 0.0.3-1
+- Windows: the zip now works. The 0.0.2 zip was missing MP Chat itself and Qt, so it couldn't start.
+
 * Thu Dec 17 2026 Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com> - 0.0.2-1
 - Windows: a trial build, mp-chat-0.0.2-windows.zip on the release page. Unzip it and run mp-chat.exe. Desktop notifications don't work on Windows yet.
 - The keyring helper now comes from the shared MP code; saved passwords keep working.
