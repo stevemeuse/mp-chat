@@ -23,7 +23,9 @@ class ChatLogTests(unittest.TestCase):
         self.assertEqual(f.read_text().splitlines(), ["2359Z <DL1ABC> hi", "2359Z <N1JFU> (DL1ABC) sked?"])
 
     def test_unwritable_folder_reports(self):
-        log = ChatLog("/proc/nope/logs")
+        blocker = Path(tempfile.mkdtemp()) / "a-file"
+        blocker.write_text("")
+        log = ChatLog(blocker / "logs")       # a folder inside a file: fails on every system
         self.assertFalse(log.write_line("x"))
         self.assertIn("Can't write", log.error)
 
