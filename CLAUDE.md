@@ -74,6 +74,7 @@ what is specific to this repo.
   in names, one callsign logged in to several rooms at once, and the echo of your own
   room message as an ordinary `HHMMZ CALL Name> text` line.
 - Also confirmed live: other stations' messages and `(CALL)` addressed messages, which
-  the whole room sees (`tests/data/chat_real.txt`).
+  the whole room sees, including replies to us (`tests/data/chat_real.txt`). The server
+  turns every `'` we send into `` ` ``, and MP Chat shows what the server sent.
 - Not yet seen live: a `/cq` we send and one addressed to us, and any login/logout
   notices from the server.
