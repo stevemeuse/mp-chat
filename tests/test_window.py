@@ -158,7 +158,8 @@ class RoomTabTests(unittest.TestCase):
             quiet, normal, activity = self.w._tab_colors()
             bg = self.w.tab_bar.palette().color(self.w.tab_bar.backgroundRole())
             self.assertGreaterEqual(colors.contrast(quiet, bg), 3.0, mode)
-            self.assertGreaterEqual(colors.contrast(activity, bg), 4.5, mode)
+            self.assertGreaterEqual(colors.contrast(activity, bg), app_mod.ACTIVITY_CONTRAST, mode)
+            self.assertGreater(colors.contrast(activity, bg), colors.contrast(quiet, bg), mode)  # stands out
             self.assertNotEqual(activity.name(), normal.name(), mode)
             self.assertGreater(activity.hsvSaturationF(), 0.3, mode)      # visibly a colour, not grey
 
