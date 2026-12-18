@@ -21,6 +21,13 @@
   <launchable type="desktop-id">mp-chat.desktop</launchable>
   <categories><category>HamRadio</category></categories>
   <releases>
+    <release version="0.0.6" date="2026-12-18">
+      <description>
+        <ul>
+          <li>Windows and macOS: fixed a crash that could happen when the theme changed or a window closed.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.0.5" date="2026-12-18">
       <description>
         <ul>
