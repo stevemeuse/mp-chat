@@ -167,6 +167,7 @@ jobs:
           $bmp.Save("windows-screenshot.png")
           Stop-Process -Id $p.Id
           if ($title -notlike "MP Chat*") { Write-Error "No MP Chat window; window title: '$title'"; exit 1 }
+          if ($title -like "MP Chat*MP Chat*") { Write-Error "App name doubled in the title: '$title'"; exit 1 }
           "window: $title"
       - uses: actions/upload-artifact@v7
         if: always()

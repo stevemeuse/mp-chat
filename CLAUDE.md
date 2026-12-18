@@ -59,6 +59,9 @@ what is specific to this repo.
 - Named "MP Chat" (`mp-chat`, package `chat`), an agreed exception to the two-noun rule.
 - The chat background is the user's choice (`colors.BACKGROUNDS`), an agreed exception
   to "the canvas is always dark". MP dark (`BG_COLOR`) is the default.
+- No `setApplicationDisplayName` (unlike MP-STYLE's start-up): Qt appends the display name
+  to every window title that doesn't end with it, so "MP Chat — room" came out "MP Chat —
+  room — MP Chat" on X11 and Windows. `app.set_identity()` sets the other names.
 - Timestamps are HH:MM UTC as the server stamped them; local notices use the UTC clock.
 - Tests set `credentials.keyring = None` (in `tests/__init__.py`) so they never touch the
   real keyring, and set XDG_DATA_HOME so logs don't land in the real folder.
