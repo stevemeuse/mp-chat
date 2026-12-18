@@ -41,13 +41,13 @@ Packages for Debian / Ubuntu / Mint (`.deb`) and Fedora (`.rpm`) are on the
     sudo apt install ./mp-chat_*_all.deb
     sudo dnf install ./mp-chat-*.noarch.rpm
 
-**Windows (trial):** the same page has `mp-chat-<version>-windows.zip` when the Windows
-build passed. Unzip it anywhere and run `mp-chat.exe`. It isn't signed, so at the
+**Windows (trial):** the same page has `mp-chat-<version>-windows.zip` once the
+Windows build has passed. Unzip it anywhere and run `mp-chat.exe`. It isn't signed, so at the
 SmartScreen warning choose *More info*, then *Run anyway*. Desktop notifications don't
 work on Windows yet; the taskbar button still flashes.
 
 **macOS, Apple Silicon (trial):** the same page has `mp-chat-<version>-macos-arm64.dmg`
-when the Mac build passed, for M-series Macs (not Intel). MP Chat isn't signed or
+once the Mac build has passed, for M-series Macs (not Intel). MP Chat isn't signed or
 notarized by Apple, so macOS blocks the first start, and since macOS 15 Control-click ▸
 Open no longer gets past that:
 
