@@ -1,7 +1,7 @@
 # Builds and checks the .deb, the .rpm, the Windows zip and the Apple Silicon .dmg
 # (PyInstaller, both trials) on every push to main and every pull request; the tests also
 # run on Windows and macOS. Pushing a tag such as v0.1.0 also publishes a GitHub Release
-# with all four attached.
+# with all four attached; the .dmg is optional (see the release job).
 name: Build packages
 
 on:
@@ -279,11 +279,21 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    if: github.ref_type == 'tag'
+    # The Mac jobs are optional: GitHub's Apple Silicon runners are sometimes all busy, and
+    # a job nobody picks up is cancelled after 15 minutes. The release still waits for them
+    # (so a slow Mac build isn't left out), but publishes whatever they did, as long as the
+    # version check, Linux and Windows all passed. The .dmg goes up only if both Mac jobs did.
+    if: >-
+      always() && github.ref_type == 'tag'
+      && needs.versions.result == 'success' && needs.deb.result == 'success'
+      && needs.rpm.result == 'success' && needs.windows-tests.result == 'success'
+      && needs.windows.result == 'success'
     needs: [versions, deb, rpm, windows-tests, windows, macos-tests, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    env:
+      MAC_OK: ${{ needs.macos-tests.result == 'success' && needs.macos.result == 'success' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -305,16 +315,32 @@ jobs:
           * **Windows (trial):** download the `-windows.zip`, unzip it anywhere and run
             `mp-chat.exe`. It isn't signed: at the SmartScreen warning choose
             *More info*, then *Run anyway*. No desktop notifications on Windows yet.
+          EOF
+          if [ "$MAC_OK" = true ]; then
+            cat >> notes.md <<'EOF'
           * **macOS, Apple Silicon (trial):** open the `-macos-arm64.dmg` and drag
             *MP Chat* to Applications. It isn't signed by Apple, so the first start is
             blocked: click *Done*, then in *System Settings > Privacy & Security* click
             *Open Anyway* and confirm with your password. Repeat after each update.
           EOF
+          else
+            cat >> notes.md <<'EOF'
+          * **macOS:** no Mac build in this release yet (GitHub's Mac build machines were
+            busy or the build failed). It may be added here later.
+          EOF
+          fi
           cat notes.md
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" out/*.deb out/*.rpm out/*-windows.zip out/*-macos-arm64.dmg \
+          files=(out/*.deb out/*.rpm out/*-windows.zip)
+          if [ "$MAC_OK" = true ]; then
+            files+=(out/*-macos-arm64.dmg)
+          else
+            echo "::warning::No macOS build in this release (macos-tests: ${{ needs.macos-tests.result }}, macos: ${{ needs.macos.result }})"
+          fi
+          for f in "${files[@]}"; do [ -f "$f" ] || { echo "::error::Missing $f"; exit 1; }; done
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" \
             --title "MP Chat ${{ needs.versions.outputs.version }}" \
             --notes-file notes.md
