@@ -173,7 +173,8 @@ class RoomTabTests(unittest.TestCase):
             quiet, normal, activity = self.w._tab_colors()
             bg = self.w.tab_bar.palette().color(self.w.tab_bar.backgroundRole())
             self.assertGreaterEqual(colors.contrast(quiet, bg), 3.0, mode)
-            self.assertGreaterEqual(colors.contrast(activity, bg), 4.5, mode)
+            self.assertGreaterEqual(colors.contrast(activity, bg), app_mod.ACTIVITY_CONTRAST, mode)
+            self.assertGreater(colors.contrast(activity, bg), colors.contrast(quiet, bg), mode)  # stands out
             self.assertNotEqual(activity.name(), normal.name(), mode)
             self.assertGreater(activity.hsvSaturationF(), 0.3, mode)      # visibly a colour, not grey
 
@@ -216,6 +217,18 @@ class RoomTabTests(unittest.TestCase):
         self.w.start()
         APP.processEvents()
         self.assertEqual(opened, [True])
+
+
+class IdentityTests(unittest.TestCase):
+    def test_no_display_name_to_double_the_title(self):
+        """Qt appends the display name to window titles: "MP Chat — room" would end up
+        "MP Chat — room — MP Chat" (seen on X11 and Windows)."""
+        saved = (APP.organizationName(), APP.applicationName(), APP.desktopFileName())
+        self.addCleanup(lambda: (APP.setOrganizationName(saved[0]), APP.setApplicationName(saved[1]),
+                                 APP.setDesktopFileName(saved[2])))
+        app_mod.set_identity(APP)
+        self.assertEqual((APP.applicationName(), APP.desktopFileName()), ("mp-chat", "mp-chat"))
+        self.assertEqual(APP.applicationDisplayName(), "mp-chat")      # Qt's default: not set
 
 
 class ChatViewTests(unittest.TestCase):

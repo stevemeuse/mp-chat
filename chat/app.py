@@ -37,7 +37,8 @@ ERR_COLOR = BAD_COLOR.name()
 PART_COLOR = WARN_COLOR.name()          # connection label when only some rooms are connected
 FOR_ME_COLOR = WARN_COLOR               # tab dot: a message to you or mentioning you
 ACTIVITY_COLOR = REFLECTED_COLOR        # tab name: new messages (the palette's "second reading")
-ACTIVITY_MUTE = 0.3                     # how far that colour is muted towards the tab bar
+ACTIVITY_MUTE = 0.15                    # how far that colour is muted towards the tab bar
+ACTIVITY_CONTRAST = 6.0                 # at least this against the tab bar (a deeper teal on light)
 QUIET_TAB_DIM = 0.45                    # how far a quiet tab's name fades towards the background
 
 LAYOUTS = [("full", "&Full", "Ctrl+Shift+1"), ("compact", "&Compact", "Ctrl+Shift+2")]
@@ -441,12 +442,12 @@ class MainWindow(QMainWindow):
     def _tab_colors(self) -> tuple[QColor, QColor, QColor]:
         """(quiet, current, activity) text colours for tabs, from the tab bar's palette, so
         they follow the theme: a quiet tab is dimmed towards the background, the tab in
-        front has the normal text colour, and a tab with new messages a muted cyan, kept
+        front has the normal text colour, and a tab with new messages a lightly muted cyan, kept
         readable (it turns a deeper teal on a light tab bar)."""
         pal = self.tab_bar.palette()
         fg = pal.color(QPalette.ColorRole.WindowText)
         bg = pal.color(QPalette.ColorRole.Window)
-        activity = colors.readable(colors.mix(ACTIVITY_COLOR, bg, ACTIVITY_MUTE), bg, 4.5)
+        activity = colors.readable(colors.mix(ACTIVITY_COLOR, bg, ACTIVITY_MUTE), bg, ACTIVITY_CONTRAST)
         return colors.mix(fg, bg, QUIET_TAB_DIM), fg, activity
 
     def _update_tab_label(self, tab: RoomTab) -> None:
@@ -779,14 +780,20 @@ class MainWindow(QMainWindow):
         super().closeEvent(e)
 
 
+def set_identity(app: QApplication) -> None:
+    """Names for QSettings, the desktop file and the window icon. No display name: Qt
+    adds it to the end of every window title that doesn't already end with it, which
+    turned "MP Chat — 144/432 MHz" into "MP Chat — 144/432 MHz — MP Chat"."""
+    app.setOrganizationName("mp-chat")
+    app.setApplicationName("mp-chat")
+    app.setDesktopFileName("mp-chat")
+
+
 def main(host: str | None = None, port: int | None = None, protocol_log: str | None = None) -> int:
     """host / port (from --host / --port) override the saved server for this run only;
     protocol_log is a file to append every line sent and received to."""
     app = QApplication(sys.argv)
-    app.setOrganizationName("mp-chat")
-    app.setApplicationName("mp-chat")
-    app.setApplicationDisplayName(APP_NAME)
-    app.setDesktopFileName("mp-chat")
+    set_identity(app)
     icon = QIcon.fromTheme("mp-chat")
     if icon.isNull():                    # running from the source tree, not installed
         icon = QIcon(str(ROOT / "data" / "mp-chat.svg"))

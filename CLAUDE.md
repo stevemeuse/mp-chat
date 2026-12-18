@@ -62,6 +62,9 @@ what is specific to this repo.
   a dark theme and MP light (`colors.MP_LIGHT` = `TEXT_COLOR`, with `BG_COLOR` text: MP
   dark inside out) with a light theme. Chosen by the user on 2026-12-18 after scoring
   backgrounds against 448 live callsigns.
+- No `setApplicationDisplayName` (unlike MP-STYLE's start-up): Qt appends the display name
+  to every window title that doesn't end with it, so "MP Chat — room" came out "MP Chat —
+  room — MP Chat" on X11 and Windows. `app.set_identity()` sets the other names.
 - Timestamps are HH:MM UTC as the server stamped them; local notices use the UTC clock.
 - Tests set `credentials.keyring = None` (in `tests/__init__.py`) so they never touch the
   real keyring, and set XDG_DATA_HOME so logs don't land in the real folder.
