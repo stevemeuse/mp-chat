@@ -19,8 +19,8 @@ each station's callsign in its own colour, and the room's stations in a list bes
   A tab with new messages turns cyan (teal in Light), with a small dot when one is for
   you. Each room reconnects by itself.
 - Each callsign has its own colour, the same every session. The colours are adjusted to
-  stay readable on whichever chat background you pick: MP dark, the theme's, black,
-  Solarized dark, paper or white.
+  stay readable on whichever chat background you pick: MP dark or MP light (following
+  the theme by default), black, Solarized dark, paper or white.
 - The station list shows call, locator and name, with a filter box. Click a call, in the
   list or in the chat, to start a `/cq` message to that station.
 - Messages to you, or that you sent to one station, are tinted blue. Lines that mention

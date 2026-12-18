@@ -23,7 +23,7 @@ class Settings(SettingsBase):
     notify: bool = True                  # desktop notification for messages to you / mentioning you
     show_joins: bool = False             # show logins and logouts in the chat
     replay_history: bool = True          # open a room's tab with its recent messages (history.py)
-    background: str = "canvas"           # chat background: a colors.BACKGROUNDS key
+    background: str = "theme"            # chat background: a colors.BACKGROUNDS key
     zoom: int = 0                        # chat font size steps from the desktop font (-5 .. 10)
     log_enabled: bool = False            # write the chat to a daily log file
     log_dir: str = ""                    # folder for the logs; "" = ~/.local/share/mp-chat/logs
