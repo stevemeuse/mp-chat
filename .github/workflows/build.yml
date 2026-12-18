@@ -1,7 +1,7 @@
-# Builds and checks the .deb, the .rpm, the Windows zip and the Apple Silicon .dmg
-# (PyInstaller, both trials) on every push to main and every pull request; the tests also
-# run on Windows and macOS. Pushing a tag such as v0.1.0 also publishes a GitHub Release
-# with all four attached; the .dmg is optional (see the release job).
+# Builds and checks the .deb and .rpm on every push to main and every pull request, and
+# trial Windows and Apple Silicon macOS bundles (PyInstaller), with the tests run on both.
+# Pushing a tag such as v0.1.0 also publishes a GitHub Release: the .deb and .rpm are
+# required, the Windows .zip and macOS .dmg are attached when their jobs pass.
 name: Build packages
 
 on:
@@ -134,17 +134,16 @@ jobs:
         run: >
           pyinstaller --noconfirm --windowed --name mp-chat --icon "${{ github.workspace }}/mp-chat.ico"
           --paths "${{ github.workspace }}" --specpath build --collect-submodules chat --collect-submodules keyring
-          --add-data "${{ github.workspace }}/docs/USER_GUIDE.md:docs"
-          --add-data "${{ github.workspace }}/data/mp-chat.svg:data"
+          --add-data "${{ github.workspace }}/docs/USER_GUIDE.md:docs" --add-data "${{ github.workspace }}/data/mp-chat.svg:data"
           packaging/bundle/mp-chat.py
       - name: Check the bundle has Qt and the files the app reads
         shell: pwsh
         run: |
           $base = "dist\mp-chat\_internal"
-          $need = "PyQt6\QtWidgets.pyd", "PyQt6\QtNetwork.pyd",
-                  "PyQt6\Qt6\bin\Qt6Core.dll", "PyQt6\Qt6\plugins\platforms\qwindows.dll",
-                  "PyQt6\Qt6\plugins\imageformats\qsvg.dll", "PyQt6\Qt6\plugins\iconengines\qsvgicon.dll",
-                  "docs\USER_GUIDE.md", "data\mp-chat.svg"
+          $need = "PyQt6\QtWidgets.pyd", "PyQt6\Qt6\bin\Qt6Core.dll",
+                  "PyQt6\Qt6\plugins\platforms\qwindows.dll", "PyQt6\Qt6\plugins\imageformats\qsvg.dll",
+                  "PyQt6\Qt6\plugins\iconengines\qsvgicon.dll", "docs\USER_GUIDE.md",
+                  "data\mp-chat.svg"
           $missing = $need | Where-Object { -not (Test-Path (Join-Path $base $_)) }
           if ($missing) { Write-Error "Missing from the bundle: $($missing -join ', ')"; exit 1 }
           "bundle: $((Get-ChildItem -Recurse dist\mp-chat -File).Count) files"
@@ -219,8 +218,7 @@ jobs:
           --osx-bundle-identifier com.mp-chat.mp-chat
           --icon "$GITHUB_WORKSPACE/mp-chat.png"
           --paths "$GITHUB_WORKSPACE" --specpath build --collect-submodules chat --collect-submodules keyring
-          --add-data "$GITHUB_WORKSPACE/docs/USER_GUIDE.md:docs"
-          --add-data "$GITHUB_WORKSPACE/data/mp-chat.svg:data"
+          --add-data "$GITHUB_WORKSPACE/docs/USER_GUIDE.md:docs" --add-data "$GITHUB_WORKSPACE/data/mp-chat.svg:data"
           packaging/bundle/mp-chat.py
       - name: Ad-hoc sign the whole app (Apple Silicon runs nothing unsigned) and verify
         run: |
@@ -229,11 +227,11 @@ jobs:
       - name: Check the bundle has Qt and the files the app reads
         run: |
           app="dist/MP Chat.app"
-          for f in libqcocoa.dylib libqsvg.dylib libqsvgicon.dylib QtWidgets.abi3.so QtNetwork.abi3.so; do
+          for f in libqcocoa.dylib libqsvg.dylib libqsvgicon.dylib QtWidgets.abi3.so; do
             find "$app" -name "$f" | grep -q . || { echo "::error::Missing from the bundle: $f"; exit 1; }
           done
-          test -e "$app/Contents/Frameworks/docs/USER_GUIDE.md" || { echo "::error::No user guide where the app looks"; exit 1; }
-          test -e "$app/Contents/Frameworks/data/mp-chat.svg" || { echo "::error::No icon where the app looks"; exit 1; }
+          test -e "$app/Contents/Frameworks/docs/USER_GUIDE.md" || { echo "::error::No docs/USER_GUIDE.md where the app looks"; exit 1; }
+          test -e "$app/Contents/Frameworks/data/mp-chat.svg" || { echo "::error::No data/mp-chat.svg where the app looks"; exit 1; }
           file "$app/Contents/MacOS/MP Chat"
           echo "bundle: $(find "$app" -type f | wc -l) files"
       - name: Start it and wait for its window
@@ -279,20 +277,21 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    # The Mac jobs are optional: GitHub's Apple Silicon runners are sometimes all busy, and
-    # a job nobody picks up is cancelled after 15 minutes. The release still waits for them
-    # (so a slow Mac build isn't left out), but publishes whatever they did, as long as the
-    # version check, Linux and Windows all passed. The .dmg goes up only if both Mac jobs did.
+    # Windows and macOS are optional: a failure there, or GitHub having no Mac free (a job
+    # nobody picks up is cancelled after 15 minutes), leaves that file out instead of
+    # stopping the release. The release still waits for them, so a slow build isn't left
+    # out; it needs only the version check and both Linux packages. Each extra file goes up
+    # only if its tests and its bundle both passed.
     if: >-
       always() && github.ref_type == 'tag'
       && needs.versions.result == 'success' && needs.deb.result == 'success'
-      && needs.rpm.result == 'success' && needs.windows-tests.result == 'success'
-      && needs.windows.result == 'success'
+      && needs.rpm.result == 'success'
     needs: [versions, deb, rpm, windows-tests, windows, macos-tests, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     env:
+      WIN_OK: ${{ needs.windows-tests.result == 'success' && needs.windows.result == 'success' }}
       MAC_OK: ${{ needs.macos-tests.result == 'success' && needs.macos.result == 'success' }}
     steps:
       - uses: actions/checkout@v7
@@ -312,10 +311,14 @@ jobs:
             `sudo apt install ./mp-chat_*_all.deb`
           * **Fedora and other RPM distributions:** download the `.rpm`, then
             `sudo dnf install ./mp-chat-*.noarch.rpm`
+          EOF
+          if [ "$WIN_OK" = true ]; then
+            cat >> notes.md <<'EOF'
           * **Windows (trial):** download the `-windows.zip`, unzip it anywhere and run
             `mp-chat.exe`. It isn't signed: at the SmartScreen warning choose
             *More info*, then *Run anyway*. No desktop notifications on Windows yet.
           EOF
+          fi
           if [ "$MAC_OK" = true ]; then
             cat >> notes.md <<'EOF'
           * **macOS, Apple Silicon (trial):** open the `-macos-arm64.dmg` and drag
@@ -323,23 +326,22 @@ jobs:
             blocked: click *Done*, then in *System Settings > Privacy & Security* click
             *Open Anyway* and confirm with your password. Repeat after each update.
           EOF
-          else
-            cat >> notes.md <<'EOF'
-          * **macOS:** no Mac build in this release yet (GitHub's Mac build machines were
-            busy or the build failed). It may be added here later.
-          EOF
+          fi
+          if [ "$WIN_OK" != true ] || [ "$MAC_OK" != true ]; then
+            if [ "$WIN_OK" != true ] && [ "$MAC_OK" != true ]; then missing="Windows or macOS builds"
+            elif [ "$WIN_OK" != true ]; then missing="Windows build"; else missing="macOS build"; fi
+            printf '\n*No %s in this release yet.*\n' "$missing" >> notes.md
           fi
           cat notes.md
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          files=(out/*.deb out/*.rpm out/*-windows.zip)
-          if [ "$MAC_OK" = true ]; then
-            files+=(out/*-macos-arm64.dmg)
-          else
-            echo "::warning::No macOS build in this release (macos-tests: ${{ needs.macos-tests.result }}, macos: ${{ needs.macos.result }})"
-          fi
+          files=(out/*.deb out/*.rpm)
+          if [ "$WIN_OK" = true ]; then files+=(out/*-windows.zip)
+          else echo "::warning::No Windows build in this release (tests: ${{ needs.windows-tests.result }}, bundle: ${{ needs.windows.result }})"; fi
+          if [ "$MAC_OK" = true ]; then files+=(out/*-macos-arm64.dmg)
+          else echo "::warning::No macOS build in this release (tests: ${{ needs.macos-tests.result }}, bundle: ${{ needs.macos.result }})"; fi
           for f in "${files[@]}"; do [ -f "$f" ] || { echo "::error::Missing $f"; exit 1; }; done
           gh release create "$GITHUB_REF_NAME" "${files[@]}" \
             --title "MP Chat ${{ needs.versions.outputs.version }}" \

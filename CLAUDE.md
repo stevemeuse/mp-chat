@@ -22,9 +22,10 @@ what is specific to this repo.
   `--log-protocol FILE` to capture the raw session)
 - Tests: `make test` (offscreen; `tests/fake_kst.py` is a local fake server)
 - Packages: `make deb`, `make rpm` (output in `dist/`). Windows zip and Apple Silicon
-  `.dmg`: CI only (PyInstaller, `packaging/bundle/`, unsigned trials). A release needs
-  Linux and Windows; the `.dmg` is optional, attached only if both Mac jobs pass (GitHub's
-  Apple Silicon runners are sometimes all busy, and an unclaimed job is cancelled)
+  `.dmg`: CI only (PyInstaller, `packaging/bundle/`, unsigned trials). A release needs the
+  `.deb` and `.rpm`; the zip and `.dmg` are optional, each attached only if its tests and
+  bundle jobs pass (GitHub's Apple Silicon runners are sometimes all busy, and an
+  unclaimed job is cancelled)
 - README images: `make screenshots` (`tools/screenshots.py`, against the fake server)
 
 ## Layout
