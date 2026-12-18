@@ -21,6 +21,14 @@
   <launchable type="desktop-id">mp-chat.desktop</launchable>
   <categories><category>HamRadio</category></categories>
   <releases>
+    <release version="0.0.5" date="2026-12-18">
+      <description>
+        <ul>
+          <li>macOS: a trial build for Apple Silicon Macs, mp-chat-0.0.5-macos-arm64.dmg. It isn't signed by Apple, so the first start needs System Settings &gt; Privacy &amp; Security &gt; Open Anyway (see the README).</li>
+          <li>Setup: on macOS the fields now use the dialog's full width.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.0.4" date="2026-12-18">
       <description>
         <ul>

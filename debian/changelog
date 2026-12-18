@@ -1,3 +1,12 @@
+mp-chat (0.0.5) unstable; urgency=medium
+
+  * macOS: a trial build for Apple Silicon Macs, mp-chat-0.0.5-macos-
+    arm64.dmg. It isn't signed by Apple, so the first start needs System
+    Settings > Privacy & Security > Open Anyway (see the README).
+  * Setup: on macOS the fields now use the dialog's full width.
+
+ -- Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com>  Fri, 18 Dec 2026 11:51:37 -0500
+
 mp-chat (0.0.4) unstable; urgency=medium
 
   * The window title no longer repeats the app name (it read MP Chat — room
