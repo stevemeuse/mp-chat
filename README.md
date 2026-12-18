@@ -46,6 +46,22 @@ and run `mp-chat.exe`. It isn't signed, so at the SmartScreen warning choose *Mo
 then *Run anyway*. Desktop notifications don't work on Windows yet; the taskbar button
 still flashes.
 
+**macOS, Apple Silicon (trial):** the same page has `mp-chat-<version>-macos-arm64.dmg`,
+for M-series Macs (not Intel). MP Chat isn't signed or notarized by Apple, so macOS blocks
+the first start, and since macOS 15 Control-click ▸ Open no longer gets past that:
+
+1. Open the `.dmg` and drag **MP Chat** into **Applications**.
+2. Open MP Chat. macOS says it couldn't verify the app is free of malware: click
+   **Done** (not *Move to Trash*).
+3. Open **System Settings ▸ Privacy & Security**, scroll down to **Security**, and click
+   **Open Anyway** beside the line about MP Chat. The button is only there for about an
+   hour after the blocked start; if it's missing, try opening MP Chat again first.
+4. Confirm with your password or Touch ID, then click **Open**.
+
+After that it opens normally, until the next version: each update needs steps 2–4 again.
+The password is kept in the macOS Keychain. Desktop notifications don't work on macOS
+yet, and macOS may move About, Quit and Setup into the *MP Chat* app menu.
+
 ### From source
 
     sudo apt install python3-pyqt6 python3-keyring      # Fedora: python3-pyqt6 python3-keyring

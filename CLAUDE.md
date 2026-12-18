@@ -21,7 +21,9 @@ what is specific to this repo.
 - Run from source: `./mp-chat` or `make run` (`--host H --port P` for this run only;
   `--log-protocol FILE` to capture the raw session)
 - Tests: `make test` (offscreen; `tests/fake_kst.py` is a local fake server)
-- Packages: `make deb`, `make rpm` (output in `dist/`)
+- Packages: `make deb`, `make rpm` (output in `dist/`). Windows zip and Apple Silicon
+  `.dmg`: CI only (PyInstaller, `packaging/bundle/`, unsigned trials; a release attaches
+  all four)
 - README images: `make screenshots` (`tools/screenshots.py`, against the fake server)
 
 ## Layout
