@@ -1,5 +1,5 @@
 Name:           mp-chat
-Version:        0.0.3
+Version:        0.0.4
 Release:        1%{?dist}
 Summary:        IRC-style client for the ON4KST amateur-radio chat
 License:        GPL-3.0-or-later
@@ -49,6 +49,11 @@ make install DESTDIR=%{buildroot} PREFIX=%{_prefix} PYTHON=%{__python3}
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Fri Dec 18 2026 Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com> - 0.0.4-1
+- The window title no longer repeats the app name (it read MP Chat — room — MP Chat).
+- New chat background, MP light. Follow theme, now the default for new installs, switches between MP dark and MP light with the theme (View > Background).
+- Tabs with new messages show a stronger cyan (teal in the Light theme).
+
 * Thu Dec 17 2026 Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com> - 0.0.3-1
 - Windows: the zip now works. The 0.0.2 zip was missing MP Chat itself and Qt, so it couldn't start.
 

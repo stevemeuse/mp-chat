@@ -21,6 +21,15 @@
   <launchable type="desktop-id">mp-chat.desktop</launchable>
   <categories><category>HamRadio</category></categories>
   <releases>
+    <release version="0.0.4" date="2026-12-18">
+      <description>
+        <ul>
+          <li>The window title no longer repeats the app name (it read MP Chat — room — MP Chat).</li>
+          <li>New chat background, MP light. Follow theme, now the default for new installs, switches between MP dark and MP light with the theme (View &gt; Background).</li>
+          <li>Tabs with new messages show a stronger cyan (teal in the Light theme).</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.0.3" date="2026-12-17">
       <description>
         <ul>
