@@ -1,6 +1,6 @@
 """MP Chat: an IRC-style client for the ON4KST amateur-radio chat."""
 
-__version__ = "0.0.3"
+__version__ = "0.0.4"
 __author__ = "Steve Meuse, N1JFU"
 __url__ = "https://github.com/stevemeuse/mp-chat"
 

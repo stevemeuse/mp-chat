@@ -1,3 +1,14 @@
+mp-chat (0.0.4) unstable; urgency=medium
+
+  * The window title no longer repeats the app name (it read MP Chat — room
+    — MP Chat).
+  * New chat background, MP light. Follow theme, now the default for new
+    installs, switches between MP dark and MP light with the theme (View >
+    Background).
+  * Tabs with new messages show a stronger cyan (teal in the Light theme).
+
+ -- Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com>  Fri, 18 Dec 2026 10:56:44 -0500
+
 mp-chat (0.0.3) unstable; urgency=medium
 
   * Windows: the zip now works. The 0.0.2 zip was missing MP Chat itself and
