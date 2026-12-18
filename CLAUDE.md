@@ -58,7 +58,10 @@ what is specific to this repo.
   never edit them here. Change mp-common, then `make sync-common`.
 - Named "MP Chat" (`mp-chat`, package `chat`), an agreed exception to the two-noun rule.
 - The chat background is the user's choice (`colors.BACKGROUNDS`), an agreed exception
-  to "the canvas is always dark". MP dark (`BG_COLOR`) is the default.
+  to "the canvas is always dark". The default, Follow theme, is MP dark (`BG_COLOR`) with
+  a dark theme and MP light (`colors.MP_LIGHT` = `TEXT_COLOR`, with `BG_COLOR` text: MP
+  dark inside out) with a light theme. Chosen by the user on 2026-12-18 after scoring
+  backgrounds against 448 live callsigns.
 - Timestamps are HH:MM UTC as the server stamped them; local notices use the UTC clock.
 - Tests set `credentials.keyring = None` (in `tests/__init__.py`) so they never touch the
   real keyring, and set XDG_DATA_HOME so logs don't land in the real folder.

@@ -111,9 +111,10 @@ new tab; untick it to leave. The rooms are:
 - **Show logins and logouts** (Ctrl+J): shows a line when a station joins or leaves the
   room. MP Chat notices them when the station list refreshes, so they can be up to a
   minute late. They are off by default because busy rooms have a lot of them.
-- **Background**: the chat's background. MP dark (the default), Follow theme (light or
-  dark with the theme), Black, Solarized dark, Paper and White. Callsign colours are
-  adjusted for each background so they stay readable.
+- **Background**: the chat's background. Follow theme (the default: MP dark with the
+  Dark theme, MP light with the Light theme), MP dark, MP light, Black, Solarized dark,
+  Paper and White. Callsign colours are adjusted for each background so they stay
+  readable.
 - **Bigger text** (Ctrl+=), **Smaller text** (Ctrl+-), **Normal text size** (Ctrl+0).
 - **Always on top**: keeps the window above the others.
 - **Theme**: System, Light or Dark for the menus, dialogs and title bar.

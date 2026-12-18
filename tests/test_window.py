@@ -66,6 +66,21 @@ class LayoutTests(unittest.TestCase):
                         tab.users.tree.backgroundRole()), QColor(value))
 
 
+    def test_follow_theme_switches_with_the_theme(self):
+        """The default background is MP dark in the Dark theme and MP light in the Light one,
+        and a theme change redraws every tab."""
+        from chat.theme import ThemeManager
+        theme = ThemeManager(APP)
+        self.addCleanup(theme.set_mode, "system")
+        self.w = MainWindow(Settings(rooms="1,2", replay_history=False), theme)
+        self.w.show()
+        for mode, want in (("dark", colors.BG_COLOR), ("light", colors.MP_LIGHT), ("dark", colors.BG_COLOR)):
+            theme.set_mode(mode)
+            APP.processEvents()
+            for tab in self.w.room_tabs():
+                self.assertEqual(tab.view.bg, QColor(want), mode)
+
+
 class RoomTabTests(unittest.TestCase):
     def tearDown(self):
         self.w.close()

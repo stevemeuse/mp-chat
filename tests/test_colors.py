@@ -46,6 +46,18 @@ class ColorTests(unittest.TestCase):
         distinct = {colors.call_color(c, bg).name() for c in CALLS[:16]}
         self.assertGreater(len(distinct), 12)
 
+    def test_follow_theme_is_mp_dark_or_mp_light(self):
+        self.assertEqual(colors.background_color("theme", QColor("#2b2b2b")), QColor(colors.BG_COLOR))
+        self.assertEqual(colors.background_color("theme", QColor("#ffffff")), QColor("#e8eef2"))
+        self.assertEqual(colors.background_color("mp-light", QColor("#2b2b2b")), QColor("#e8eef2"))
+        # inside out: MP dark's text colour is MP light's background, and the other way round
+        self.assertEqual(colors.text_color(QColor(colors.MP_LIGHT)), QColor(colors.BG_COLOR))
+        self.assertEqual(colors.text_color(QColor(colors.BG_COLOR)), QColor(colors.MP_LIGHT))
+
+    def test_follow_theme_is_the_default(self):
+        from chat.settings import Settings
+        self.assertEqual(Settings().background, "theme")
+
     def test_unknown_background_falls_back(self):
         self.assertEqual(colors.background_color("nope", QColor("white")), QColor(colors.BG_COLOR))
 

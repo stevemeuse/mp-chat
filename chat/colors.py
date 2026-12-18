@@ -22,9 +22,14 @@ MIN_CONTRAST = 4.8            # WCAG AA asks 4.5 for body text; a little margin 
 
 # (key, menu label, colour or None). None means "follow the theme": the window palette's
 # Base colour, which is light or dark with View > Theme.
+# MP light is MP dark turned inside out: the palette's text colour as the background,
+# and its canvas colour (BG_COLOR) as the text on it.
+MP_LIGHT = QColor(TEXT_COLOR)
+
 BACKGROUNDS = [
+    ("theme", "Follow &theme", None),                 # MP dark or MP light, with the theme
     ("canvas", "MP &dark", BG_COLOR.name()),
-    ("theme", "Follow &theme", None),
+    ("mp-light", "MP &light", MP_LIGHT.name()),
     ("black", "&Black", "#000000"),
     ("solarized", "&Solarized dark", "#002b36"),     # Ethan Schoonover's Solarized base03
     ("paper", "&Paper", "#fdf6e3"),                   # Solarized base3
@@ -32,7 +37,7 @@ BACKGROUNDS = [
 ]
 BACKGROUND_KEYS = [k for k, _, _ in BACKGROUNDS]
 
-DARK_TEXT = QColor("#1b1f23")          # normal text on a light background
+DARK_TEXT = QColor(BG_COLOR)           # normal text on a light background
 MENTION_TINT = WARN_COLOR              # lines that mention your callsign
 PRIVATE_TINT = REFLECTED_COLOR         # messages addressed to you, or by you to someone
 OWN_CALL_COLOR = REC_COLOR             # your own callsign ("own station" in the palette)
@@ -99,8 +104,11 @@ def call_color(call: str, bg: QColor) -> QColor:
 
 
 def background_color(key: str, theme_base: QColor) -> QColor:
-    """The chat background for a preset key; ``theme_base`` is used for "theme"."""
+    """The chat background for a preset key. "theme" is MP dark when ``theme_base`` (the
+    theme's base colour) is dark, and MP light when it is light."""
     for k, _label, value in BACKGROUNDS:
         if k == key:
-            return QColor(theme_base) if value is None else QColor(value)
+            if value is None:
+                return QColor(BG_COLOR) if is_dark(theme_base) else QColor(MP_LIGHT)
+            return QColor(value)
     return QColor(BG_COLOR)
