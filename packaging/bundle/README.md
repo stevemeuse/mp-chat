@@ -2,7 +2,8 @@
 
 MP Chat is a Linux app first (see `docs/MP-STYLE.md`). This folder bundles it with
 PyInstaller for Windows and for Apple Silicon Macs, in CI only (the `windows` and `macos`
-jobs in `.github/workflows/build.yml`): nothing here is used by the Linux packages.
+jobs in `.github/workflows/bundles.yml`, each running the tests first): nothing here is
+used by the Linux packages.
 
 - `mp-chat.py`: the bundles' entry point (`python -m chat`).
 - `make_icon.py`: renders `data/mp-chat.svg` to the `.exe` icon (`.ico`) or the `.app`
@@ -10,7 +11,8 @@ jobs in `.github/workflows/build.yml`): nothing here is used by the Linux packag
 
 A release attaches each one only if its tests and its bundle both passed (they are
 optional: a failure, or GitHub having no Mac free, leaves it out instead of stopping the
-release):
+release). `backfill.yml` then tries again each night for 14 days, and attaches it to the
+release when it builds:
 
 - `mp-chat-<version>-windows.zip`: unzip it anywhere and run `mp-chat.exe`. Settings go in
   the registry (`HKCU\Software\mp-chat`), the password (if any) in the Credential Manager.
