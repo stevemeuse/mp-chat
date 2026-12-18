@@ -18,6 +18,14 @@ from .settings import Settings
 from .theme import THEMES
 
 
+def form_layout(parent: QWidget) -> QFormLayout:
+    """A form whose fields take the dialog's width on every platform. macOS's default
+    keeps them at their minimum size, which cut the callsign box's hint short."""
+    form = QFormLayout(parent)
+    form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+    return form
+
+
 class SetupDialog(QDialog):
     def __init__(self, settings: Settings, password: str, parent=None):
         super().__init__(parent)
@@ -31,7 +39,7 @@ class SetupDialog(QDialog):
         self.call.setPlaceholderText("your ON4KST login, e.g. N1JFU")
         self.password = QLineEdit(password)
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
-        form = QFormLayout(conn)
+        form = form_layout(conn)
         form.addRow("Callsign:", self.call)
         form.addRow("Password:", self.password)
         note = QLabel(keyring_description() + " No account yet? Register at "
@@ -57,7 +65,7 @@ class SetupDialog(QDialog):
         self.port = QSpinBox()
         self.port.setRange(1, 65535)
         self.port.setValue(self._s.port)
-        sform = QFormLayout(server)
+        sform = form_layout(server)
         sform.addRow("Host:", self.host)
         sform.addRow("Port:", self.port)
         sform.addRow(QLabel(f"Normally {DEFAULT_KST_HOST}, port {DEFAULT_KST_PORT}."))
@@ -75,7 +83,7 @@ class SetupDialog(QDialog):
         self.replay.setChecked(self._s.replay_history)
         self.replay.setToolTip("MP Chat keeps a short history of every room, whether or not the "
                                "log is on, and shows it faded when the room's tab opens.")
-        cform = QFormLayout(chat)
+        cform = form_layout(chat)
         cform.addRow("Also highlight:", self.words)
         cform.addRow(self.notify)
         cform.addRow(self.joins)
@@ -91,7 +99,7 @@ class SetupDialog(QDialog):
         row = QHBoxLayout()
         row.addWidget(self.log_dir, 1)
         row.addWidget(browse)
-        lform = QFormLayout(log)
+        lform = form_layout(log)
         lform.addRow(self.log_on)
         lform.addRow("Folder:", row)
 
@@ -107,7 +115,7 @@ class SetupDialog(QDialog):
             self.theme.addItem(label.replace("&", ""), key)
         self.theme.setCurrentIndex(max(self.theme.findData(self._s.theme), 0))
         self.theme.setToolTip("Menus, dialogs and title bar. System follows the desktop's setting.")
-        aform = QFormLayout(look)
+        aform = form_layout(look)
         aform.addRow("Chat background:", self.background)
         aform.addRow("Theme:", self.theme)
 
