@@ -1,6 +1,7 @@
-# Builds and checks the .deb, the .rpm and the Windows zip (PyInstaller, a trial) on every
-# push to main and every pull request; the tests also run on Windows. Pushing a tag such as
-# v0.1.0 also publishes a GitHub Release with all three attached.
+# Builds and checks the .deb, the .rpm, the Windows zip and the Apple Silicon .dmg
+# (PyInstaller, both trials) on every push to main and every pull request; the tests also
+# run on Windows and macOS. Pushing a tag such as v0.1.0 also publishes a GitHub Release
+# with all four attached.
 name: Build packages
 
 on:
@@ -126,16 +127,16 @@ jobs:
         shell: bash
         run: echo "version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' chat/__init__.py)" >> "$GITHUB_OUTPUT"
       - name: Icon
-        run: python packaging/windows/make_ico.py mp-chat.ico
+        run: python packaging/bundle/make_icon.py mp-chat.ico
       - name: Bundle
-        # --paths: the entry script is in packaging/windows, the chat package at the top.
+        # --paths: the entry script is in packaging/bundle, the chat package at the top.
         # --specpath build: keep PyInstaller's spec away from the RPM's mp-chat.spec.
         run: >
           pyinstaller --noconfirm --windowed --name mp-chat --icon "${{ github.workspace }}/mp-chat.ico"
           --paths "${{ github.workspace }}" --specpath build --collect-submodules chat --collect-submodules keyring
           --add-data "${{ github.workspace }}/docs/USER_GUIDE.md:docs"
           --add-data "${{ github.workspace }}/data/mp-chat.svg:data"
-          packaging/windows/mp-chat.py
+          packaging/bundle/mp-chat.py
       - name: Check the bundle has Qt and the files the app reads
         shell: pwsh
         run: |
@@ -183,10 +184,102 @@ jobs:
           name: windows
           path: mp-chat-${{ steps.version.outputs.version }}-windows.zip
 
+  macos-tests:
+    name: Tests on macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install PyQt6
+      - name: Unit tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -t . -v
+
+  macos:
+    name: macOS bundle (PyInstaller, Apple Silicon)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install PyQt6 keyring pyinstaller pillow
+      - id: version
+        run: echo "version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' chat/__init__.py)" >> "$GITHUB_OUTPUT"
+      - name: Check this runner is Apple Silicon
+        run: test "$(uname -m)" = arm64
+      - name: Icon
+        run: python packaging/bundle/make_icon.py mp-chat.png
+      - name: Bundle
+        run: >
+          pyinstaller --noconfirm --windowed --name "MP Chat"
+          --osx-bundle-identifier com.mp-chat.mp-chat
+          --icon "$GITHUB_WORKSPACE/mp-chat.png"
+          --paths "$GITHUB_WORKSPACE" --specpath build --collect-submodules chat --collect-submodules keyring
+          --add-data "$GITHUB_WORKSPACE/docs/USER_GUIDE.md:docs"
+          --add-data "$GITHUB_WORKSPACE/data/mp-chat.svg:data"
+          packaging/bundle/mp-chat.py
+      - name: Ad-hoc sign the whole app (Apple Silicon runs nothing unsigned) and verify
+        run: |
+          codesign --force --deep --sign - "dist/MP Chat.app"
+          codesign --verify --deep --strict --verbose=2 "dist/MP Chat.app"
+      - name: Check the bundle has Qt and the files the app reads
+        run: |
+          app="dist/MP Chat.app"
+          for f in libqcocoa.dylib libqsvg.dylib libqsvgicon.dylib QtWidgets.abi3.so QtNetwork.abi3.so; do
+            find "$app" -name "$f" | grep -q . || { echo "::error::Missing from the bundle: $f"; exit 1; }
+          done
+          test -e "$app/Contents/Frameworks/docs/USER_GUIDE.md" || { echo "::error::No user guide where the app looks"; exit 1; }
+          test -e "$app/Contents/Frameworks/data/mp-chat.svg" || { echo "::error::No icon where the app looks"; exit 1; }
+          file "$app/Contents/MacOS/MP Chat"
+          echo "bundle: $(find "$app" -type f | wc -l) files"
+      - name: Start it and wait for its window
+        run: |
+          python -m pip install pyobjc-framework-Quartz
+          "dist/MP Chat.app/Contents/MacOS/MP Chat" > run.log 2>&1 &
+          pid=$!
+          status=0
+          python - "$pid" <<'PY' || status=$?
+          import sys, time
+          import Quartz
+          pid = int(sys.argv[1])
+          for _ in range(30):
+              time.sleep(1)
+              wins = [w for w in Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionAll, Quartz.kCGNullWindowID)
+                      if w.get("kCGWindowOwnerPID") == pid and w.get("kCGWindowLayer") == 0
+                      and w.get("kCGWindowBounds", {}).get("Width", 0) > 300]
+              if wins:
+                  print("window:", wins[0].get("kCGWindowName") or "(title hidden without screen-recording permission)",
+                        wins[0]["kCGWindowBounds"])
+                  sys.exit(0)
+          sys.exit("no MP Chat window after 30 s")
+          PY
+          screencapture -x macos-screenshot.png || true
+          kill $pid 2>/dev/null || true
+          cat run.log
+          exit $status
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: macos-screenshot
+          path: macos-screenshot.png
+          if-no-files-found: ignore
+      - name: Disk image (MP Chat.app and a link to Applications)
+        run: |
+          mkdir dmg && cp -R "dist/MP Chat.app" dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname "MP Chat" -srcfolder dmg -ov -format UDZO "mp-chat-${{ steps.version.outputs.version }}-macos-arm64.dmg"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: mp-chat-${{ steps.version.outputs.version }}-macos-arm64.dmg
+
   release:
     name: Publish GitHub Release
     if: github.ref_type == 'tag'
-    needs: [versions, deb, rpm, windows-tests, windows]
+    needs: [versions, deb, rpm, windows-tests, windows, macos-tests, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -211,12 +304,16 @@ jobs:
           * **Windows (trial):** download the `-windows.zip`, unzip it anywhere and run
             `mp-chat.exe`. It isn't signed: at the SmartScreen warning choose
             *More info*, then *Run anyway*. No desktop notifications on Windows yet.
+          * **macOS, Apple Silicon (trial):** open the `-macos-arm64.dmg` and drag
+            *MP Chat* to Applications. It isn't signed by Apple, so the first start is
+            blocked: click *Done*, then in *System Settings > Privacy & Security* click
+            *Open Anyway* and confirm with your password. Repeat after each update.
           EOF
           cat notes.md
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" out/*.deb out/*.rpm out/*-windows.zip \
+          gh release create "$GITHUB_REF_NAME" out/*.deb out/*.rpm out/*-windows.zip out/*-macos-arm64.dmg \
             --title "MP Chat ${{ needs.versions.outputs.version }}" \
             --notes-file notes.md
