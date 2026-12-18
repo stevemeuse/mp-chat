@@ -1,3 +1,10 @@
+mp-chat (0.0.6) unstable; urgency=medium
+
+  * Windows and macOS: fixed a crash that could happen when the theme
+    changed or a window closed.
+
+ -- Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com>  Fri, 18 Dec 2026 17:31:03 -0500
+
 mp-chat (0.0.5) unstable; urgency=medium
 
   * macOS: a trial build for Apple Silicon Macs, mp-chat-0.0.5-macos-

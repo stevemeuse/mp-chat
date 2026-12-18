@@ -1,5 +1,5 @@
 Name:           mp-chat
-Version:        0.0.5
+Version:        0.0.6
 Release:        1%{?dist}
 Summary:        IRC-style client for the ON4KST amateur-radio chat
 License:        GPL-3.0-or-later
@@ -49,6 +49,9 @@ make install DESTDIR=%{buildroot} PREFIX=%{_prefix} PYTHON=%{__python3}
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Fri Dec 18 2026 Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com> - 0.0.6-1
+- Windows and macOS: fixed a crash that could happen when the theme changed or a window closed.
+
 * Fri Dec 18 2026 Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com> - 0.0.5-1
 - macOS: a trial build for Apple Silicon Macs, mp-chat-0.0.5-macos-arm64.dmg. It isn't signed by Apple, so the first start needs System Settings > Privacy & Security > Open Anyway (see the README).
 - Setup: on macOS the fields now use the dialog's full width.
