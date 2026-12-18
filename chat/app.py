@@ -779,14 +779,20 @@ class MainWindow(QMainWindow):
         super().closeEvent(e)
 
 
+def set_identity(app: QApplication) -> None:
+    """Names for QSettings, the desktop file and the window icon. No display name: Qt
+    adds it to the end of every window title that doesn't already end with it, which
+    turned "MP Chat — 144/432 MHz" into "MP Chat — 144/432 MHz — MP Chat"."""
+    app.setOrganizationName("mp-chat")
+    app.setApplicationName("mp-chat")
+    app.setDesktopFileName("mp-chat")
+
+
 def main(host: str | None = None, port: int | None = None, protocol_log: str | None = None) -> int:
     """host / port (from --host / --port) override the saved server for this run only;
     protocol_log is a file to append every line sent and received to."""
     app = QApplication(sys.argv)
-    app.setOrganizationName("mp-chat")
-    app.setApplicationName("mp-chat")
-    app.setApplicationDisplayName(APP_NAME)
-    app.setDesktopFileName("mp-chat")
+    set_identity(app)
     icon = QIcon.fromTheme("mp-chat")
     if icon.isNull():                    # running from the source tree, not installed
         icon = QIcon(str(ROOT / "data" / "mp-chat.svg"))
