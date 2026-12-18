@@ -16,8 +16,8 @@ each station's callsign in its own colour, and the room's stations in a list bes
 
 - Be in any number of ON4KST rooms at once, each in its own tab (50/70 MHz, 144/432 MHz,
   Microwave, EME, Low Band, kHz, Warc, 28 and 40 MHz, and the IARU Region 2 and 3 rooms).
-  A tab with new messages turns cyan (teal in Light), with a small dot when one is for you. Each room
-  reconnects by itself.
+  A tab with new messages turns cyan (teal in Light), with a small dot when one is for
+  you. Each room reconnects by itself.
 - Each callsign has its own colour, the same every session. The colours are adjusted to
   stay readable on whichever chat background you pick: MP dark, the theme's, black,
   Solarized dark, paper or white.

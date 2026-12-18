@@ -34,8 +34,8 @@ shows a **Join a room…** button instead.
 ## The window
 
 - **Tabs**: one per room. A quiet tab's name is dimmed; when new messages arrive in a
-  room you're not looking at, its name turns cyan, or teal in the Light theme (hover over it for how many). A
-  small yellow dot means one of them is for you. Drag tabs to reorder them; the order is
+  room you're not looking at, its name turns cyan, or teal in the Light theme (hover
+  over it for how many). A small yellow dot means one of them is for you. Drag tabs to reorder them; the order is
   kept. To leave a room, click the × on its tab, middle-click the tab, or press
   **Room ▸ Leave this room** (Ctrl+W).
 - **The chat**: each line is `HH:MM <CALL> message`, with the time in UTC as the server
