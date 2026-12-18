@@ -250,7 +250,8 @@ jobs:
               time.sleep(1)
               wins = [w for w in Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionAll, Quartz.kCGNullWindowID)
                       if w.get("kCGWindowOwnerPID") == pid and w.get("kCGWindowLayer") == 0
-                      and w.get("kCGWindowBounds", {}).get("Width", 0) > 300]
+                      and w.get("kCGWindowBounds", {}).get("Width", 0) > 300
+                      and w.get("kCGWindowBounds", {}).get("Height", 0) > 200]   # the main window, not a strip
               if wins:
                   print("window:", wins[0].get("kCGWindowName") or "(title hidden without screen-recording permission)",
                         wins[0]["kCGWindowBounds"])
