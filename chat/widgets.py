@@ -6,11 +6,14 @@ import re
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cache
 
-from PyQt6.QtCore import QEvent, QRectF, QSize, Qt, QUrl, pyqtSignal
-from PyQt6.QtGui import (QColor, QDesktopServices, QFont, QFontMetrics, QKeyEvent, QPainter, QPalette,
-                         QPen, QTextBlockFormat, QTextCharFormat, QTextCursor)
-from PyQt6.QtWidgets import (QAbstractButton, QHeaderView, QLabel, QLineEdit, QTextBrowser,
+from PyQt6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, QUrl, pyqtSignal
+from PyQt6.QtGui import (QColor, QDesktopServices, QFont, QFontDatabase, QFontMetrics, QKeyEvent,
+                         QPainter, QPalette, QPen, QRawFont, QTextBlockFormat, QTextCharFormat,
+                         QTextCursor, QTextLayout)
+from PyQt6.QtWidgets import (QAbstractButton, QApplication, QHeaderView, QLabel, QLineEdit,
+                             QStyle, QStyledItemDelegate, QStyleOptionViewItem, QTextBrowser,
                              QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from . import colors
@@ -20,6 +23,110 @@ from .style import BG_COLOR, DIM_TEXT, TEXT_COLOR
 MAX_LINES = 3000              # lines kept in the view; older ones scroll away (the log keeps all)
 REPLAY_FADE = 0.45            # how far replayed history fades towards the background
 _URL_RE = re.compile(r"(https?://[^\s<>\"]+|www\.[^\s<>\"]+)", re.IGNORECASE)
+
+
+# ---- colour emoji ------------------------------------------------------------------------
+# Names carry symbols such as ☕ (``&#9749;``). Left to its own fallback, Qt draws each one
+# with the first font that has it, often a black-and-white one like DejaVu Sans. A family
+# list can't fix that (the text font would still win, or digits would come from the emoji
+# font), so the runs that are emoji get the colour emoji font of their own.
+
+EMOJI_FONTS = ("Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Twemoji",
+               "JoyPixels", "Emoji One")
+_EMOJI_JOINERS = {0x200D, 0xFE0F, 0x20E3}        # zero-width joiner, emoji style, keycap
+
+
+@cache
+def emoji_family() -> str:
+    """The first colour emoji font installed, or "" if there's none."""
+    have = set(QFontDatabase.families())
+    return next((f for f in EMOJI_FONTS if f in have), "")
+
+
+@cache
+def _emoji_font() -> QRawFont:
+    return QRawFont.fromFont(QFont(emoji_family()))
+
+
+def _is_emoji(ch: str) -> bool:
+    cp = ord(ch)
+    if cp < 0x2190 and cp not in (0x203C, 0x2049):    # letters, digits, punctuation: never
+        return False
+    return _emoji_font().supportsCharacter(cp)
+
+
+def emoji_runs(text: str) -> list[tuple[str, bool]]:
+    """``text`` cut into (piece, is_emoji) runs; one run if there's no emoji font."""
+    if not emoji_family():
+        return [(text, False)] if text else []
+    runs: list[tuple[str, bool]] = []
+    for ch in text:
+        cp = ord(ch)
+        # joiners, skin tones and tags stay with the emoji they follow
+        glue = cp in _EMOJI_JOINERS or 0x1F3FB <= cp <= 0x1F3FF or 0xE0020 <= cp <= 0xE007F
+        e = (glue and bool(runs) and runs[-1][1]) or (not glue and _is_emoji(ch))
+        if runs and runs[-1][1] == e:
+            runs[-1] = (runs[-1][0] + ch, e)
+        else:
+            runs.append((ch, e))
+    return runs
+
+
+def _utf16_len(s: str) -> int:
+    return len(s.encode("utf-16-le")) // 2
+
+
+def emoji_format(fmt: QTextCharFormat) -> QTextCharFormat:
+    """``fmt`` with the colour emoji font."""
+    f = QTextCharFormat(fmt)
+    f.setFontFamilies([emoji_family()])
+    return f
+
+
+class EmojiDelegate(QStyledItemDelegate):
+    """Draws a column's text with its emoji in colour; text without emoji as usual."""
+
+    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index) -> None:
+        text = index.data(Qt.ItemDataRole.DisplayRole) or ""
+        runs = emoji_runs(text)
+        if not any(e for _t, e in runs):
+            super().paint(painter, option, index)
+            return
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        opt.text = ""
+        widget = opt.widget
+        style = widget.style() if widget else QApplication.style()
+        style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt, painter, widget)
+        rect = style.subElementRect(QStyle.SubElement.SE_ItemViewItemText, opt, widget)
+        rect = rect.adjusted(2, 0, -2, 0)                  # the margin Qt leaves its own text
+        selected = bool(opt.state & QStyle.StateFlag.State_Selected)
+        color = (opt.palette.color(QPalette.ColorRole.HighlightedText) if selected
+                 else opt.palette.color(QPalette.ColorRole.Text))
+        fg = index.data(Qt.ItemDataRole.ForegroundRole)
+        if fg is not None and not selected:
+            color = fg.color() if hasattr(fg, "color") else QColor(fg)
+        layout = QTextLayout(text, opt.font)
+        ranges, pos = [], 0
+        for piece, e in runs:
+            n = _utf16_len(piece)
+            if e:
+                r = QTextLayout.FormatRange()
+                r.start, r.length = pos, n
+                r.format = emoji_format(QTextCharFormat())
+                ranges.append(r)
+            pos += n
+        layout.setFormats(ranges)
+        layout.beginLayout()
+        line = layout.createLine()
+        line.setLineWidth(1e6)                             # one line; clipped, not wrapped
+        layout.endLayout()
+        painter.save()
+        painter.setClipRect(rect)
+        painter.setPen(color)
+        y = rect.top() + (rect.height() - line.height()) / 2
+        layout.draw(painter, QPointF(rect.left(), y))
+        painter.restore()
 
 
 @dataclass(frozen=True)
@@ -255,14 +362,21 @@ class ChatView(QTextBrowser):
             cur.insertText(arrow, self._fmt(self.dim))
             cur.insertText(n.call, self._fmt(self.call_color(n.call), bold=True, href=f"call:{n.call}"))
             what = " logged in" if n.kind == "join" else " logged out"
-            cur.insertText(what + (f" ({n.detail})" if n.detail else ""), self._fmt(self.dim, italic=True))
+            self._insert(cur, what + (f" ({n.detail})" if n.detail else ""),
+                         self._fmt(self.dim, italic=True))
         else:
-            cur.insertText("— " + n.text, self._fmt(self.dim, italic=n.kind == "status"))
+            self._insert(cur, "— " + n.text, self._fmt(self.dim, italic=n.kind == "status"))
+
+    @staticmethod
+    def _insert(cur: QTextCursor, text: str, fmt: QTextCharFormat) -> None:
+        """``text`` in ``fmt``, its emoji in the colour emoji font."""
+        for piece, e in emoji_runs(text):
+            cur.insertText(piece, emoji_format(fmt) if e else fmt)
 
     def _insert_linked(self, cur: QTextCursor, text: str, fmt: QTextCharFormat) -> None:
         pos = 0
         for m in _URL_RE.finditer(text):
-            cur.insertText(text[pos:m.start()], fmt)
+            self._insert(cur, text[pos:m.start()], fmt)
             url = m.group(0).rstrip(".,;:)")
             href = url if url.lower().startswith("http") else "http://" + url
             link = QTextCharFormat(fmt)
@@ -271,7 +385,7 @@ class ChatView(QTextBrowser):
             link.setFontUnderline(True)
             cur.insertText(url, link)
             pos = m.start() + len(url)
-        cur.insertText(text[pos:], fmt)
+        self._insert(cur, text[pos:], fmt)
 
     def _on_anchor(self, url: QUrl) -> None:
         s = url.toString()
@@ -316,6 +430,8 @@ class UserList(QWidget):
         hdr.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         hdr.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         hdr.setStretchLastSection(True)
+        self._emoji = EmojiDelegate(self.tree)
+        self.tree.setItemDelegateForColumn(2, self._emoji)
         self.tree.itemClicked.connect(lambda it, _c: self.call_clicked.emit(it.text(0)))
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
