@@ -123,6 +123,7 @@ new tab; untick it to leave. The rooms are:
 
 - **User guide** (F1): this guide.
 - **ON4KST chat (web)**: the ON4KST website, for your account and the web chat.
+- **Check for updates…**: asks GitHub for a newer MP Chat now (see Updates).
 - **About MP Chat**.
 
 Right-click the chat for Copy, Select all, Leave the room, the layouts, Always on top and
@@ -139,6 +140,24 @@ Setup. Right-click a tab to leave its room or join another.
   is the same as the View menu item. **Open each room with its recent messages**
   replays the last 12 hours when a tab opens (see Earlier messages). **Log** turns logging on and picks its folder.
 - **Appearance**: chat background and theme.
+- **Appearance** also has **Check GitHub for a newer version once a day** (see Updates).
+
+## Updates
+
+Once a day, a few seconds after it starts, MP Chat asks GitHub whether there's a
+newer release. If there is, a window shows what's new, with three buttons:
+
+- **Download** opens the right file in your web browser: the `.deb` or `.rpm` if you
+  installed a package, the Windows zip, or the Mac `.dmg`. Install it as you did the first
+  time; MP Chat installs nothing itself. Run from the source tree, it opens the
+  release page instead.
+- **Skip this version**: no more reminders until the next release.
+- **Later**: ask again tomorrow.
+
+**Help ▸ Check for updates…** asks straight away, and also says when you're up to date or
+GitHub couldn't be reached. To stop the daily check, clear **Check GitHub for a newer
+version once a day** in Setup. Nothing about you or your station is sent: only a request
+for the latest release.
 
 ## Problems
 

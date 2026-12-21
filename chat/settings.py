@@ -30,10 +30,13 @@ class Settings(SettingsBase):
     layout: str = "full"                 # window layout: "full" | "compact"
     always_on_top: bool = False
     theme: str = "system"                # menus, dialogs, title bar: "system" | "light" | "dark"
+    check_updates: bool = True           # look for a newer release on GitHub once a day
 
     # --- session state
     current_room: int = 0                # the tab in front at the last exit (a kst.ROOMS number)
     window_geometry: str = ""            # base64 QMainWindow.saveGeometry()
+    skipped_version: str = ""            # a release the user chose to skip ("" = none)
+    last_update_check: int = 0           # when the last automatic update check ran (Unix time)
     splitter_state: str = ""             # base64 QSplitter.saveState(): chat / user list widths
     full_size: str = ""                  # "w,h" last size of the Full layout
     compact_size: str = ""               # "w,h" last size of the Compact layout

@@ -118,6 +118,9 @@ class SetupDialog(QDialog):
         aform = form_layout(look)
         aform.addRow("Chat background:", self.background)
         aform.addRow("Theme:", self.theme)
+        self.check_updates = QCheckBox("Check GitHub for a newer version once a day")
+        self.check_updates.setChecked(self._s.check_updates)
+        aform.addRow(self.check_updates)
 
         tabs = QTabWidget()
         tabs.addTab(self._page(conn, server), "Connection")
@@ -168,6 +171,7 @@ class SetupDialog(QDialog):
         s.log_dir = self.log_dir.text().strip()
         s.background = self.background.currentData()
         s.theme = self.theme.currentData()
+        s.check_updates = self.check_updates.isChecked()
         return s
 
     def result_password(self) -> str:
