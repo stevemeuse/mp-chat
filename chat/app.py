@@ -22,6 +22,7 @@ from .kst import ROOM_NAMES, ROOMS, ChatMessage
 from .notify import notify
 from .room import RoomTab
 from .settings import Settings
+from .settings_base import with_profile
 from .setup_dialog import SetupDialog
 from .style import BAD_COLOR, BG_COLOR, DIM_TEXT, GOOD_COLOR, REFLECTED_COLOR, WARN_COLOR
 from .theme import THEMES, ThemeManager
@@ -487,7 +488,7 @@ class MainWindow(QMainWindow):
 
     def _update_title(self) -> None:
         tab = self.current_tab()
-        self.setWindowTitle(f"{APP_NAME} — {tab.name}" if tab else APP_NAME)
+        self.setWindowTitle(with_profile(f"{APP_NAME} — {tab.name}" if tab else APP_NAME))
         self.room_label.setText(tab.name if tab else "")
 
     # ---- layouts -----------------------------------------------------------------------

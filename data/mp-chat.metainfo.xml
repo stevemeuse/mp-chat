@@ -21,6 +21,13 @@
   <launchable type="desktop-id">mp-chat.desktop</launchable>
   <categories><category>HamRadio</category></categories>
   <releases>
+    <release version="0.0.9" date="2026-12-20">
+      <description>
+        <ul>
+          <li>New --profile NAME option: runs a second copy with its own settings (another callsign; it also keeps its own room history and log folder). The window title ends with [NAME]; see the user guide.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.0.8" date="2026-12-20">
       <description>
         <ul>

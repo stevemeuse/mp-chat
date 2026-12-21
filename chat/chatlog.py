@@ -1,6 +1,6 @@
 """The chat log: one plain-text file a day per room, named by the UTC date.
 
-    ~/.local/share/mp-chat/logs/2026-12-17 144-432 MHz.log
+    ~/.local/share/mp-chat/logs/2026-12-17 144-432 MHz.log   (logs-NAME/ under --profile NAME)
     1234Z <DL1ABC> QRV 144.300
     1235Z <N1JFU> (DL1ABC) ok, beaming EU
 
@@ -17,11 +17,12 @@ from pathlib import Path
 from PyQt6.QtCore import QStandardPaths
 
 from .kst import ChatMessage
+from .settings_base import profile_suffix
 
 
 def default_dir() -> Path:
     base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericDataLocation)
-    return Path(base or Path.home() / ".local" / "share") / "mp-chat" / "logs"
+    return Path(base or Path.home() / ".local" / "share") / "mp-chat" / ("logs" + profile_suffix())
 
 
 def room_slug(room: str) -> str:

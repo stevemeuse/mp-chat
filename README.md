@@ -98,7 +98,8 @@ every menu. Keys:
 
 Command line: `--host H` and `--port P` use another server for this run only;
 `--log-protocol FILE` writes every line sent and received to FILE (password masked) for
-reporting problems.
+reporting problems; `--profile NAME` runs a second copy with its own settings, room
+history and log folder (another callsign).
 
 ## The ON4KST protocol
 
