@@ -21,6 +21,14 @@
   <launchable type="desktop-id">mp-chat.desktop</launchable>
   <categories><category>HamRadio</category></categories>
   <releases>
+    <release version="0.0.7" date="2026-12-20">
+      <description>
+        <ul>
+          <li>Update check: once a day MP Chat asks GitHub for a newer release and offers to download it (Help &gt; Check for updates…; turn it off in Setup).</li>
+          <li>Dark title bar stays dark when Always on top is turned on or off (Linux, X11).</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.0.6" date="2026-12-18">
       <description>
         <ul>

@@ -25,6 +25,7 @@ from .settings import Settings
 from .setup_dialog import SetupDialog
 from .style import BAD_COLOR, BG_COLOR, DIM_TEXT, GOOD_COLOR, REFLECTED_COLOR, WARN_COLOR
 from .theme import THEMES, ThemeManager
+from .updates import Updates
 from .widgets import TabCloseButton
 
 APP_NAME = "MP Chat"
@@ -65,6 +66,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.settings = settings
         self.theme = theme
+        self.updates = Updates(self, lambda: self.settings, APP_NAME, __version__, __url__)
         self.protocol_log = protocol_log
         self.conn_override: tuple | None = None      # (saved, this run) when --host/--port given
         self._layout: str | None = None
@@ -239,6 +241,7 @@ class MainWindow(QMainWindow):
         a.setShortcut(QKeySequence.StandardKey.HelpContents)
         h.addAction("ON4KST chat (&web)", lambda: QDesktopServices.openUrl(QUrl(KST_WEB)))
         h.addSeparator()
+        h.addAction("Check for &updates…", self.updates.check_now)
         h.addAction(f"&About {APP_NAME}", self.about)
 
     def _context_menu(self, tab: RoomTab, pos) -> None:
@@ -815,4 +818,5 @@ def main(host: str | None = None, port: int | None = None, protocol_log: str | N
         w.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
     w.show()
     w.start()
+    w.updates.start()
     return app.exec()
