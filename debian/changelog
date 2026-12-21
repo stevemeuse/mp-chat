@@ -1,3 +1,11 @@
+mp-chat (0.0.9) unstable; urgency=medium
+
+  * New --profile NAME option: runs a second copy with its own settings
+    (another callsign; it also keeps its own room history and log folder).
+    The window title ends with [NAME]; see the user guide.
+
+ -- Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com>  Sun, 20 Dec 2026 20:16:05 -0500
+
 mp-chat (0.0.8) unstable; urgency=medium
 
   * Bigger text and Smaller text (View menu, Ctrl+= / Ctrl+-) now also

@@ -3,7 +3,7 @@
 The ON4KST server sends no history on login, so MP Chat keeps its own: every message is
 appended, as one JSON object a line, to
 
-    ~/.local/share/mp-chat/history/room-2.jsonl
+    ~/.local/share/mp-chat/history/room-2.jsonl     (history-NAME/ under --profile NAME)
 
 whether or not the chat log (chatlog.py) is on. That log is the user's archive; this
 file is only for replay, trimmed to the last KEEP_HOURS and KEEP_LINES. Unlike the log it
@@ -20,6 +20,7 @@ from pathlib import Path
 from PyQt6.QtCore import QStandardPaths
 
 from .kst import ChatMessage
+from .settings_base import profile_suffix
 
 REPLAY_HOURS = 12           # older messages aren't replayed: a VHF chat goes stale fast
 REPLAY_LINES = 200          # at most this many replayed into a new tab
@@ -30,7 +31,7 @@ TRIM_EVERY = 500            # appends between trims, so the file never grows far
 
 def default_dir() -> Path:
     base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericDataLocation)
-    return Path(base or Path.home() / ".local" / "share") / "mp-chat" / "history"
+    return Path(base or Path.home() / ".local" / "share") / "mp-chat" / ("history" + profile_suffix())
 
 
 def _record(when: datetime, m: ChatMessage) -> str:

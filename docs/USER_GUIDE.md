@@ -18,6 +18,18 @@ rooms every time it starts, and reconnects any room whose connection drops.
 The password is kept in your desktop's keyring (GNOME Keyring, KWallet). With no keyring,
 MP Chat asks for it once each time it starts and doesn't save it.
 
+### Two callsigns at once
+
+Run a second copy with its own settings by giving it a profile name:
+
+    mp-chat --profile club
+
+The profile keeps its own callsign, rooms, layout, window place and the rest, its own
+room history, and its own log folder (`~/.local/share/mp-chat/logs-club` unless you pick
+another in Setup), and the window title ends with **[club]** so you can tell the
+windows apart. A new profile starts from the defaults, so Setup opens for its callsign.
+Use the same `--profile` every time, for example in a copy of the desktop launcher.
+
 ## Joining a room
 
 Each room you're in has its own tab. To join another room, do any of these:
