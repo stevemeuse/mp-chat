@@ -21,6 +21,13 @@
   <launchable type="desktop-id">mp-chat.desktop</launchable>
   <categories><category>HamRadio</category></categories>
   <releases>
+    <release version="0.0.8" date="2026-12-20">
+      <description>
+        <ul>
+          <li>Bigger text and Smaller text (View menu, Ctrl+= / Ctrl+-) now also resize the line you type in and the station list, not just the chat.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.0.7" date="2026-12-20">
       <description>
         <ul>

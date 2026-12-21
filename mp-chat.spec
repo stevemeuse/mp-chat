@@ -1,5 +1,5 @@
 Name:           mp-chat
-Version:        0.0.7
+Version:        0.0.8
 Release:        1%{?dist}
 Summary:        IRC-style client for the ON4KST amateur-radio chat
 License:        GPL-3.0-or-later
@@ -49,6 +49,9 @@ make install DESTDIR=%{buildroot} PREFIX=%{_prefix} PYTHON=%{__python3}
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Sun Dec 20 2026 Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com> - 0.0.8-1
+- Bigger text and Smaller text (View menu, Ctrl+= / Ctrl+-) now also resize the line you type in and the station list, not just the chat.
+
 * Sun Dec 20 2026 Steve Meuse (N1JFU) <stevemeuse@users.noreply.github.com> - 0.0.7-1
 - Update check: once a day MP Chat asks GitHub for a newer release and offers to download it (Help > Check for updates…; turn it off in Setup).
 - Dark title bar stays dark when Always on top is turned on or off (Linux, X11).

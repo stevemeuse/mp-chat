@@ -81,6 +81,41 @@ class LayoutTests(unittest.TestCase):
                 self.assertEqual(tab.view.bg, QColor(want), mode)
 
 
+    def test_zoom_scales_the_input_and_station_list(self):
+        """Bigger / Smaller text changes the chat, the line you type in and the station
+        list together, so the input never looks small next to a zoomed chat."""
+        self.w = window(rooms="1,2", zoom=0)
+        tab = self.w.room_tabs()[0]
+        tab.users.set_users([User("N1JFU", "FN42"), User("G4ABC", away=True)])
+
+        def sizes():
+            item = tab.users.tree.topLevelItem(0)
+            return (tab.view.font().pointSizeF(), tab.input.font().pointSizeF(),
+                    tab.users.tree.font().pointSizeF(), item.font(0).pointSizeF())
+
+        normal = sizes()
+        self.assertEqual(len(set(normal)), 1, normal)          # all the same to start with
+        h = tab.input.sizeHint().height()
+        for _ in range(3):
+            self.w.zoom(1)
+        big = sizes()
+        self.assertEqual(len(set(big)), 1, big)
+        self.assertGreater(big[0], normal[0])
+        self.assertGreater(tab.input.sizeHint().height(), h)    # the box grows with its text
+        self.assertTrue(tab.users.tree.topLevelItem(0).font(0).bold()
+                        != tab.users.tree.topLevelItem(1).font(0).bold())  # away still shows
+        for other in self.w.room_tabs()[1:]:
+            self.assertEqual(other.input.font().pointSizeF(), big[1])
+        self.w.zoom(0, reset=True)
+        self.assertEqual(sizes(), normal)
+
+    def test_zoom_is_applied_at_start_up(self):
+        self.w = window(rooms="1", zoom=4)
+        tab = self.w.room_tabs()[0]
+        self.assertEqual(tab.input.font().pointSizeF(), tab.view.font().pointSizeF())
+        self.assertEqual(tab.users.tree.font().pointSizeF(), tab.view.font().pointSizeF())
+
+
 class RoomTabTests(unittest.TestCase):
     def tearDown(self):
         self.w.close()
