@@ -115,7 +115,8 @@ new tab; untick it to leave. The rooms are:
   Dark theme, MP light with the Light theme), MP dark, MP light, Black, Solarized dark,
   Paper and White. Callsign colours are adjusted for each background so they stay
   readable.
-- **Bigger text** (Ctrl+=), **Smaller text** (Ctrl+-), **Normal text size** (Ctrl+0).
+- **Bigger text** (Ctrl+=), **Smaller text** (Ctrl+-), **Normal text size** (Ctrl+0):
+  the chat, the line you type in and the station list, in every room.
 - **Always on top**: keeps the window above the others.
 - **Theme**: System, Light or Dark for the menus, dialogs and title bar.
 

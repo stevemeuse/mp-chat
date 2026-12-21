@@ -742,7 +742,7 @@ class MainWindow(QMainWindow):
         z = 0 if reset else self.settings.zoom + steps
         self.settings.zoom = max(ZOOM_RANGE[0], min(ZOOM_RANGE[1], z))
         for tab in self.room_tabs():
-            tab.view.set_zoom(QApplication.font(), self.settings.zoom)
+            tab.set_zoom(QApplication.font(), self.settings.zoom)
 
     def set_on_top(self, on: bool) -> None:
         self.settings.always_on_top = on

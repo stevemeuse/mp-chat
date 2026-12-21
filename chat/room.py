@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import QSplitter, QVBoxLayout, QWidget
 from .chatlog import ChatLog
 from .history import History, now_utc
 from .kst import ROOM_NAMES, ChatMessage, KstClient, User, utc_hhmm
-from .widgets import ChatView, InputLine, Notice, Replayed, UserList
+from .widgets import ChatView, InputLine, Notice, Replayed, UserList, zoomed_font
 
 
 class RoomTab(QWidget):
@@ -83,11 +83,18 @@ class RoomTab(QWidget):
         self.view.show_joins = show_joins
         self.view.my_call = call.upper()
         self.view.words = [w for w in words if w]
-        self.view.set_zoom(font, zoom)              # redraws once with the settings above
+        self.set_zoom(font, zoom)                   # redraws once with the settings above
         self.set_background(bg)
         self.log_enabled = log_enabled
         self.log.folder = ChatLog(log_dir).folder
         self.users.setVisible(not compact)
+
+    def set_zoom(self, font: QFont, zoom: int) -> None:
+        """Bigger / Smaller text: the chat, the line you type in and the station list."""
+        self.view.set_zoom(font, zoom)
+        f = zoomed_font(font, zoom)
+        self.input.setFont(f)
+        self.users.set_text_font(f)
 
     def set_background(self, bg: QColor) -> None:
         self.view.set_background(bg)

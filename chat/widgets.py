@@ -107,9 +107,7 @@ class ChatView(QTextBrowser):
         self.rerender()
 
     def set_zoom(self, base: QFont, steps: int) -> None:
-        f = QFont(base)
-        size = base.pointSizeF() if base.pointSizeF() > 0 else 10.0
-        f.setPointSizeF(max(5.0, size * (1.1 ** steps)))
+        f = zoomed_font(base, steps)
         self.setFont(f)
         self.document().setDefaultFont(f)
         self.rerender()
@@ -285,6 +283,14 @@ class ChatView(QTextBrowser):
 
 # ---- user list ---------------------------------------------------------------------------
 
+def zoomed_font(base: QFont, steps: int) -> QFont:
+    """View ▸ Bigger / Smaller text: ``base`` 10 % bigger per step (smaller if negative)."""
+    f = QFont(base)
+    size = base.pointSizeF() if base.pointSizeF() > 0 else 10.0
+    f.setPointSizeF(max(5.0, size * (1.1 ** steps)))
+    return f
+
+
 class UserList(QWidget):
     """The room's stations: call, locator, name. A filter box narrows it; clicking a call
     starts a message to that station."""
@@ -333,6 +339,11 @@ class UserList(QWidget):
     def calls(self) -> list[str]:
         return [u.call for u in self.users]
 
+    def set_text_font(self, font: QFont) -> None:
+        """The zoomed font, for the filter box, the list and the count alike."""
+        self.setFont(font)
+        self.set_users(self.users)          # the bold calls carry their own font: redo them
+
     def set_users(self, users: list[User]) -> None:
         self.users = list(users)
         self.tree.setSortingEnabled(False)
@@ -340,7 +351,7 @@ class UserList(QWidget):
         for u in self.users:
             it = QTreeWidgetItem([u.call, u.locator, u.name])
             it.setForeground(0, self._color(u.call))
-            f = it.font(0)
+            f = QFont(self.tree.font())         # the item's own default ignores the zoom
             f.setBold(not u.away)
             it.setFont(0, f)
             it.setForeground(1, self.dim)
