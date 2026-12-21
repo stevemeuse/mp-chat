@@ -16,7 +16,8 @@ from chat import colors, credentials
 from chat.app import MainWindow
 from chat.kst import ChatMessage, User, parse_chat_line
 from chat.settings import Settings
-from chat.widgets import ChatView, Notice, TabCloseButton
+from chat.widgets import (ChatView, EmojiDelegate, Notice, TabCloseButton, emoji_family,
+                          emoji_runs)
 
 
 def window(**kw) -> MainWindow:
@@ -409,3 +410,42 @@ class ScrollTests(unittest.TestCase):
         v.add(ChatMessage("1201", "G4XYZ", "", "new"))
         APP.processEvents()
         self.assertEqual(sb.value(), 10)
+
+
+@unittest.skipUnless(emoji_family(), "no colour emoji font installed")
+class EmojiTests(unittest.TestCase):
+    """Symbols in names (``Justin &#9749;``) are drawn with the colour emoji font; left to
+    Qt's fallback they'd come from a black-and-white font such as DejaVu Sans."""
+
+    def tearDown(self):
+        self.w.close()
+
+    def test_runs(self):
+        self.w = window(rooms="1")
+        self.assertEqual(emoji_runs("Justin \u2615"), [("Justin ", False), ("\u2615", True)])
+        self.assertEqual(emoji_runs("N1JFU #42 *"), [("N1JFU #42 *", False)])   # never digits
+        self.assertEqual(emoji_runs("Op \u2720"), [("Op \u2720", False)])       # no colour ✠
+        family = "\U0001F468\U0001F3FB\u200d\U0001F4BB"                     # one ZWJ sequence
+        self.assertEqual(emoji_runs("a" + family + "b"), [("a", False), (family, True), ("b", False)])
+
+    def test_chat_view(self):
+        self.w = window(rooms="1")
+        view = self.w.current_tab().view
+        view.add(ChatMessage("1200", "N1JFU", "Justin", "good morning \u2615 all"))
+        block = view.document().lastBlock()
+        fams = {}
+        it = block.begin()
+        while not it.atEnd():
+            frag = it.fragment()
+            fams[frag.text()] = frag.charFormat().fontFamilies() or []
+            it += 1
+        self.assertEqual(fams["\u2615"], [emoji_family()])
+        self.assertNotIn(emoji_family(), fams["good morning "])
+
+    def test_station_list_names_use_the_emoji_delegate(self):
+        self.w = window(rooms="1", layout="full")
+        users = self.w.current_tab().users
+        self.assertIsInstance(users.tree.itemDelegateForColumn(2), EmojiDelegate)
+        users.set_users([User("N1JFU", "FN42", "Justin \u2615"), User("G4ABC", "IO91", "Bob")])
+        users.tree.setCurrentItem(users.tree.topLevelItem(0))      # the selected colours too
+        self.assertFalse(users.tree.viewport().grab().isNull())   # drawn without an error

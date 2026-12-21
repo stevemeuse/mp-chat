@@ -21,6 +21,13 @@
   <launchable type="desktop-id">mp-chat.desktop</launchable>
   <categories><category>HamRadio</category></categories>
   <releases>
+    <release version="0.0.10" date="2026-12-20">
+      <description>
+        <ul>
+          <li>Symbols in station names and chat messages, such as ☕, are now drawn with your colour emoji font instead of a black-and-white one</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.0.9" date="2026-12-20">
       <description>
         <ul>
