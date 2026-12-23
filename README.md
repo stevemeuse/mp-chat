@@ -35,7 +35,7 @@ each station's callsign in its own colour, and the room's stations in a list bes
 
 ## Install
 
-Packages for Debian / Ubuntu / Mint (`.deb`) and Fedora (`.rpm`) are on the
+Packages for Debian / Ubuntu / Mint / Raspberry Pi OS (`.deb`) and Fedora (`.rpm`) are on the
 [Releases](https://github.com/stevemeuse/mp-chat/releases) page:
 
     sudo apt install ./mp-chat_*_all.deb
