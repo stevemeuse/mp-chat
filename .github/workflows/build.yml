@@ -133,7 +133,8 @@ jobs:
             "import sys; sys.path.insert(0, '/usr/share/mp-chat'); import chat.app; print('app imports OK')"
       - name: Tests
         run: |
-          apt-get install -y --no-install-recommends make
+          # the emoji tests skip themselves without a colour emoji font
+          apt-get install -y --no-install-recommends make fonts-noto-color-emoji
           make test
 
   bundles:
